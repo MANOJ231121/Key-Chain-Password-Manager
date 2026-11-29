@@ -1,7 +1,7 @@
 # Key-Chain
 
 <p align="center">
-  <img src="frontend/public/logo.png" alt="Key-Chain logo" width="104" />
+  <img src="frontend/public/logo.png" alt="Key-Chain logo" width="350" />
   <br />
   <sub>Official logo: <a href="frontend/public/logo.png">frontend/public/logo.png</a></sub>
 </p>
