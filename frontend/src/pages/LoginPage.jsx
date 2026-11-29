@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import Logo from '../components/Logo';
 import { useVault } from '../context/VaultContext';
 
@@ -38,13 +38,17 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex h-full items-center justify-center px-7 py-8">
+    <div className="flex h-full items-center justify-center px-7 py-7">
       <div className="w-full max-w-[320px]">
         <div className="flex flex-col items-center text-center">
-          <Logo size={68} showName={false} />
-          <h1 className="mt-4 text-xl font-semibold tracking-[0.2em]">KEY-CHAIN</h1>
-          <p className="mt-7 text-sm font-medium text-[var(--accent)]">
+          <Logo size={62} showName={false} />
+          <h1 className="mt-3 text-xl font-bold tracking-[0.22em]">KEY-CHAIN</h1>
+          <span className="mt-5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--accent)]">
             {isSetup ? 'Create your vault' : 'Unlock your vault'}
+          </span>
+          <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[var(--muted)]">
+            <ShieldCheck size={12} />
+            Local. Private. Encrypted.
           </p>
         </div>
 
@@ -58,14 +62,14 @@ export default function LoginPage() {
               value={masterPassword}
               onChange={(event) => setMasterPassword(event.target.value)}
               placeholder={isSetup ? 'Create master password' : 'Master password'}
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-4 py-3 pr-11 text-sm text-center outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--accent)]"
+              className="kc-input has-trailing-button"
             />
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               title={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] transition hover:text-[var(--accent)]"
+              className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 rounded-lg text-[var(--muted)] transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -80,21 +84,17 @@ export default function LoginPage() {
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
               placeholder="Confirm master password"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-4 py-3 text-sm text-center outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--accent)]"
+              className="kc-input"
             />
           )}
 
           {error && (
-            <p className="rounded-lg border border-[var(--danger)]/40 bg-[var(--danger)]/10 px-3 py-2 text-center text-xs text-[var(--danger)]">
+            <p className="rounded-lg border border-[var(--danger)]/35 bg-[var(--danger-soft)] px-3 py-2 text-center text-[11px] text-[var(--danger)]">
               {error}
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-[var(--on-accent)] transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
-          >
+          <button type="submit" disabled={busy} className="kc-btn-primary w-full py-3">
             {busy ? 'Please wait...' : isSetup ? 'Create vault' : 'Unlock'}
           </button>
         </form>

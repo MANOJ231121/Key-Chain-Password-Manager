@@ -106,7 +106,7 @@ test('settings can be read and updated', async () => {
   const initial = await api('/api/settings', { token });
   assert.equal(initial.status, 200);
   assert.equal(initial.body.autoLockMinutes, 5);
-  assert.equal(initial.body.theme, 'dark');
+  assert.equal(initial.body.theme, 'light');
 
   const updated = await api('/api/settings', {
     method: 'PUT',

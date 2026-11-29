@@ -6,7 +6,7 @@ const config = require('./env');
 let database = null;
 let connectionPromise = null;
 
-const TABLES = Object.freeze(['vault_config', 'credentials', 'app_settings']);
+const TABLES = Object.freeze(['vault_config', 'credentials', 'notes', 'app_settings']);
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS vault_config (
@@ -46,10 +46,24 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_credentials_domain ON credentials (domain);
   CREATE INDEX IF NOT EXISTS idx_credentials_updated_at ON credentials (updated_at DESC);
 
+  CREATE TABLE IF NOT EXISTS notes (
+    id TEXT PRIMARY KEY,
+    title_iv TEXT NOT NULL,
+    title_ciphertext TEXT NOT NULL,
+    title_auth_tag TEXT NOT NULL,
+    content_iv TEXT NOT NULL,
+    content_ciphertext TEXT NOT NULL,
+    content_auth_tag TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_notes_updated_at ON notes (updated_at DESC);
+
   CREATE TABLE IF NOT EXISTS app_settings (
     id TEXT PRIMARY KEY,
     auto_lock_minutes INTEGER NOT NULL DEFAULT 5,
-    theme TEXT NOT NULL DEFAULT 'dark' CHECK (theme IN ('dark', 'light')),
+    theme TEXT NOT NULL DEFAULT 'light' CHECK (theme IN ('dark', 'light')),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
@@ -105,7 +119,7 @@ async function disconnectDatabase() {
 /** Remove all application rows while keeping the schema. Used by tests. */
 async function resetDatabase() {
   const db = await getDb();
-  db.exec('DELETE FROM vault_config; DELETE FROM credentials; DELETE FROM app_settings;');
+  db.exec('DELETE FROM vault_config; DELETE FROM credentials; DELETE FROM notes; DELETE FROM app_settings;');
 }
 
 /** Small, human-readable view of the SQLite connection state. */

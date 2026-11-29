@@ -62,9 +62,32 @@ function validateCredentialInput(body) {
   };
 }
 
+/** Validate the encrypted secure-note form. */
+function validateNoteInput(body) {
+  const input = body || {};
+
+  if (typeof input.title !== 'string' || !input.title.trim()) {
+    throw new AppError(400, 'INVALID_NOTE_TITLE', 'Note title is required.');
+  }
+  if (input.title.trim().length > 120) {
+    throw new AppError(400, 'INVALID_NOTE_TITLE', 'Note title is too long.');
+  }
+
+  const content = input.content === undefined || input.content === null ? '' : input.content;
+  if (typeof content !== 'string' || content.length > 10000) {
+    throw new AppError(400, 'INVALID_NOTE_CONTENT', 'Note content must be text under 10000 characters.');
+  }
+
+  return {
+    title: input.title.trim(),
+    content,
+  };
+}
+
 module.exports = {
   validateMasterPassword,
   validateCredentialInput,
+  validateNoteInput,
   MIN_MASTER_PASSWORD_LENGTH,
   MAX_MASTER_PASSWORD_LENGTH,
 };
