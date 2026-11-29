@@ -1,7 +1,7 @@
 # Key-Chain
 
 <p align="center">
-  <img src="build/icon.png" alt="Key-Chain desktop app icon" width="104" />
+  <img src="icon.png" alt="Key-Chain desktop app icon" width="104" />
   <br />
   <sub>Official logo source: <a href="frontend/public/logo.png">frontend/public/logo.png</a></sub>
 </p>
