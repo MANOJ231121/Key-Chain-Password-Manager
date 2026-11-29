@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff, KeyRound, Save, Sparkles, X } from 'lucide-react';
+import BrandIcon from './BrandIcon';
 import PasswordGenerator from './PasswordGenerator';
 import { useVault } from '../context/VaultContext';
 
 const EMPTY = { website: '', username: '', password: '', notes: '' };
-const inputClass =
-  'w-full rounded-xl border border-[var(--border)] bg-[var(--field)] px-3.5 py-2.5 text-sm outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--accent)]';
 
 function Field({ label, optional, children }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center justify-between text-xs font-medium text-[var(--muted)]">
+      <span className="kc-label mb-1.5 flex items-center justify-between">
         {label}
-        {optional && <span className="font-normal opacity-70">Optional</span>}
+        {optional && <span className="font-normal text-[var(--faint)]">Optional</span>}
       </span>
       {children}
     </label>
@@ -62,18 +61,23 @@ export default function CredentialForm({ editing, onDone }) {
     <form onSubmit={handleSubmit} className="flex h-full flex-col">
       <div className="flex-1 space-y-4 overflow-y-auto pr-1">
         <Field label="Website">
-          <input
-            className={inputClass}
-            value={form.website}
-            onChange={(event) => update('website', event.target.value)}
-            placeholder="github.com or https://github.com"
-            autoComplete="off"
-          />
+          <div className="relative">
+            <span className="absolute left-2.5 top-1/2 -translate-y-1/2">
+              <BrandIcon website={form.website} size={30} />
+            </span>
+            <input
+              className="kc-input has-leading-icon"
+              value={form.website}
+              onChange={(event) => update('website', event.target.value)}
+              placeholder="github.com or https://github.com"
+              autoComplete="off"
+            />
+          </div>
         </Field>
 
         <Field label="Username / Email">
           <input
-            className={inputClass}
+            className="kc-input"
             value={form.username}
             onChange={(event) => update('username', event.target.value)}
             placeholder="name@example.com"
@@ -84,7 +88,7 @@ export default function CredentialForm({ editing, onDone }) {
         <Field label="Password">
           <div className="relative">
             <input
-              className={`${inputClass} pr-11`}
+              className="kc-input has-trailing-button"
               type={showPassword ? 'text' : 'password'}
               value={form.password}
               onChange={(event) => update('password', event.target.value)}
@@ -95,26 +99,27 @@ export default function CredentialForm({ editing, onDone }) {
               type="button"
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--accent)]"
+              title={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 rounded-lg text-[var(--muted)] transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
             >
-              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
         </Field>
 
-        <Field label="Notes" optional>
+        <Field label="Quick notes" optional>
           <textarea
-            className={`${inputClass} min-h-20 resize-none`}
+            className="kc-input min-h-20 resize-none leading-relaxed"
             value={form.notes}
             onChange={(event) => update('notes', event.target.value)}
-            placeholder="Anything you want to remember"
+            placeholder="Small reminder for this login"
           />
         </Field>
 
         <button
           type="button"
           onClick={() => setGeneratorOpen((value) => !value)}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--field)] px-3 py-2.5 text-xs font-medium transition hover:border-[var(--accent)]"
+          className="kc-btn-secondary w-full"
         >
           <Sparkles size={15} />
           {generatorOpen ? 'Hide password generator' : 'Generate password'}
@@ -134,11 +139,7 @@ export default function CredentialForm({ editing, onDone }) {
       </div>
 
       <div className="mt-4 flex gap-2 border-t border-[var(--border)] pt-4">
-        <button
-          type="submit"
-          disabled={busy}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[var(--on-accent)] transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy} className="kc-btn-primary flex-1">
           {busy ? 'Saving...' : editing ? 'Update credential' : 'Save password'}
           {!busy && <Save size={16} />}
         </button>
@@ -150,7 +151,7 @@ export default function CredentialForm({ editing, onDone }) {
           }}
           title={editing ? 'Cancel edit' : 'Clear form'}
           aria-label={editing ? 'Cancel edit' : 'Clear form'}
-          className="rounded-xl border border-[var(--border)] px-3 text-[var(--muted)] transition hover:text-[var(--accent)]"
+          className="kc-icon-btn"
         >
           <X size={17} />
         </button>

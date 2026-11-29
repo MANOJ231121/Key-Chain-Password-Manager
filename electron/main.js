@@ -259,6 +259,25 @@ function setupIpc() {
 
   handle('credentials:delete', (payload) => api(`/credentials/${payload.id}`, { method: 'DELETE' }));
 
+  handle('notes:list', () => api('/notes'));
+
+  handle('notes:create', (payload) =>
+    api('/notes', {
+      method: 'POST',
+      body: {
+        title: payload.title,
+        content: payload.content,
+      },
+    }),
+  );
+
+  handle('notes:update', (payload) => {
+    const { id, ...fields } = payload;
+    return api(`/notes/${id}`, { method: 'PUT', body: fields });
+  });
+
+  handle('notes:delete', (payload) => api(`/notes/${payload.id}`, { method: 'DELETE' }));
+
   handle('password:generate', (payload) =>
     api('/password/generate', {
       method: 'POST',

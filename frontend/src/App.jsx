@@ -11,7 +11,7 @@ export default function App() {
   let content;
   if (status.loading) {
     content = (
-      <div className="flex h-full flex-col items-center justify-center gap-3">
+      <div className="flex h-full flex-col items-center justify-center gap-3 bg-[var(--bg)]">
         <Logo size={68} showName />
       </div>
     );
@@ -27,7 +27,7 @@ export default function App() {
     <>
       {content}
       {notice && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--panel)] px-4 py-2.5 text-xs text-[var(--text)] shadow-xl">
+        <div className="kc-card fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 text-xs text-[var(--text)]">
           <Check size={14} className="text-[var(--accent)]" />
           {notice}
         </div>

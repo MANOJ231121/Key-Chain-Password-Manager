@@ -73,12 +73,16 @@ The renderer talks only through the preload whitelist; the backend session token
 
 - Dedicated small login window showing only the Key-Chain logo, `KEY-CHAIN`, the master password field(s) with a small show/hide toggle, and the unlock/create action. A full dashboard window opens after a successful unlock; locking or auto-lock returns to the small window.
 - First-run master password setup, unlock, immediate lock, and inactivity auto-lock (1/5/15/30 minutes or never; default 5 minutes).
-- Two-panel dashboard: quick entry on the left, searchable saved credentials on the right.
+- Clean light-first dashboard with a one-click dark mode; the choice is saved in the vault settings.
+- Sidebar navigation for **Passwords** and **Secure notes**.
+- Site-aware credential list: bundled local logos for services such as GitHub, Google, Microsoft, Apple, Netflix, Spotify, Figma, Discord, Dropbox, Notion, and X, with a deterministic colored-initials fallback for everything else. No favicon network requests are made.
+- Two-panel password view: quick entry on the left, searchable saved credentials on the right.
 - Create, edit, delete (with confirmation), reveal/hide, copy username, and copy password.
+- Encrypted secure notes with title/content, search, copy, edit, and delete confirmation.
 - `Ctrl+K` / `Cmd+K` focuses the search field.
 - Password generator with selectable character sets and an “Use” action.
 - Settings drawer: auto-lock duration, dark/light theme, database status, app version.
-- Master password change: credentials remain decryptable and old sessions are invalidated.
+- Master password change: credentials and notes remain decryptable, and old sessions are invalidated.
 
 ## Security model
 
@@ -105,7 +109,7 @@ data key held only in the backend's in-process session, addressed by a random be
 
 ## Credential storage
 
-Each credential stores a readable `website` and normalized `domain` for display/search, while `username`, `password`, and optional `notes` are AES-256-GCM ciphertext with their own IV and auth tag. Credentials use random UUID v4 ids. Each field uses AAD `key-chain:credential:v1:<id>:<field>`, so ciphertext cannot be swapped between records or fields. Create/update generates fresh 12-byte IVs; decryption failures fail closed with `500 DECRYPTION_FAILED`.
+Each credential stores a readable `website` and normalized `domain` for display/search, while `username`, `password`, and optional `notes` are AES-256-GCM ciphertext with their own IV and auth tag. Secure notes encrypt both `title` and `content` the same way. All records use random UUID v4 ids and field-specific AAD (`key-chain:credential:v1:<id>:<field>` or `key-chain:note:v1:<id>:<field>`), so ciphertext cannot be swapped between records or fields. Create/update generates fresh 12-byte IVs; decryption failures fail closed with `500 DECRYPTION_FAILED`.
 
 ## Project layout
 
@@ -116,11 +120,11 @@ Key-Chain/
 │   ├── tests/                          # node:test security + HTTP integration tests
 │   └── src/
 │       ├── config/                     # environment + SQLite connection/schema
-│       ├── controllers/                # health, auth, credential, settings, generator
+│       ├── controllers/                # health, auth, credential, note, settings, generator
 │       ├── middleware/                 # origin, vault session, 404 + errors
 │       ├── routes/                     # /api/* routers
 │       ├── security/                   # argon2, aes-gcm, session, login-guard
-│       ├── services/                   # vault, credential, settings
+│       ├── services/                   # vault, credential, note, settings
 │       ├── utils/                      # errors, URL normalization, encrypted-field mapping
 │       └── app.js / server.js
 ├── electron/
@@ -130,7 +134,7 @@ Key-Chain/
 │   ├── public/logo.png                 # official logo
 │   ├── src/assets/logo.png             # official logo (byte-for-byte copy)
 │   └── src/
-│       ├── components/                 # form, table, settings panel, logo
+│       ├── components/                 # form, table, brand icons, notes, settings, logo
 │       ├── context/VaultContext.jsx    # renderer-side IPC calls and state
 │       └── pages/                      # LoginPage, DashboardPage
 ├── runtime/win-x64/node.exe            # bundled standard Node for Argon2id
@@ -155,24 +159,40 @@ Key-Chain/
 | POST | `/api/credentials` | Bearer | `201` created credential |
 | PUT | `/api/credentials/:id` | Bearer | `200` updated credential |
 | DELETE | `/api/credentials/:id` | Bearer | `204` no content |
+| GET | `/api/notes` | Bearer | decrypted secure-note list, newest first |
+| GET | `/api/notes/:id` | Bearer | one decrypted secure note |
+| POST | `/api/notes` | Bearer | `201` created secure note |
+| PUT | `/api/notes/:id` | Bearer | `200` updated secure note |
+| DELETE | `/api/notes/:id` | Bearer | `204` no content |
 | POST | `/api/password/generate` | Bearer | generated password from selected options |
 | GET | `/api/settings` | Bearer | `{autoLockMinutes, theme}` |
 | PUT | `/api/settings` | Bearer | updated settings |
 
-Master passwords must be 12–128 characters. Validation errors use `{error:{code,message}}`.
+Master passwords must be 12–128 characters. Note titles are required (max 120 characters) and note content is limited to 10,000 characters. Validation errors use `{error:{code,message}}`.
 
 ## Verification performed (2026-11-29)
 
 **Backend and UI**
 
-- `npm --prefix backend test` → **27/27 passing** against isolated SQLite test files: crypto, Argon2id, auth, encrypted credential CRUD, tamper detection, generator, settings, and master-password-change tests.
-- `npm run build:ui` succeeded with Vite (`2179` modules transformed).
-- `npm --prefix backend audit` and `npm --prefix frontend audit` → **0 vulnerabilities**.
+- `npm --prefix backend test` → **33/33 passing** against isolated SQLite test files: crypto, Argon2id, auth, encrypted credential CRUD, encrypted secure-note CRUD, tamper detection, generator, settings, and master-password-change tests.
+- `npm run build:ui` succeeded with Vite (`2182` modules transformed).
+- `npm --prefix backend audit` and `npm --prefix frontend audit` → **0 vulnerabilities** after adding the bundled local brand-icon set.
 - Root `npm audit` → **6 moderate advisories in electron-builder dev tooling only**; they are build-time dependencies, not shipped backend/runtime code.
+- `npm run dist:win` rebuilt `release\Key-Chain-Setup-0.1.0.exe` after the UI changes.
 
-**Fresh-installed app smoke test**
+**Current UI check**
 
-Verified through the Chrome DevTools Protocol against the final Windows build, using an isolated `DB_PATH`:
+Verified through the Chrome DevTools Protocol against the current built frontend (`npm start`, isolated `DB_PATH`):
+
+1. First-run login opened in light mode with the logo, `KEY-CHAIN`, `Create your vault`, both password fields, compact eye toggle, and `Create vault`.
+2. Dashboard showed the new sidebar with **Passwords** and **Secure notes**, plus the header search and theme toggle.
+3. Saving `https://github.com/MANOJ231121` produced a credential row with the bundled GitHub SVG logo.
+4. A secure note with title/content was created and appeared in the notes grid.
+5. Dark mode toggle changed `data-theme` to `dark`; toggling back restored `light` and persisted through settings.
+
+**Earlier installed-build smoke test**
+
+Verified previously through the Chrome DevTools Protocol against a Windows installer build, using an isolated `DB_PATH`:
 
 1. First-run setup screen and master password creation.
 2. Credential create, list, and search filtering (`1 matching result(s)`).
@@ -183,11 +203,11 @@ Verified through the Chrome DevTools Protocol against the final Windows build, u
 7. Settings showed the SQLite database as `connected`, and theme changes saved.
 8. Master password change, immediate lock, and unlock with the new password.
 9. Credential edit and delete confirmation.
-10. `Ctrl+K` search focus was verified on the earlier UI-identical build; the dashboard UI code remained unchanged.
+10. `Ctrl+K` search focus was verified on that build.
 
 **Login window verification (fresh installed build)**
 
-- Startup/first run showed a fixed small window (`408x458` content area) containing only the logo, `KEY-CHAIN`, `Create your vault`, the two password fields with a compact show/hide icon, and `Create vault`; no tagline, guidance text, or extra icons.
+- Startup/first run showed a fixed small window (`408x458` content area) containing the logo, `KEY-CHAIN`, `Create your vault`, the small `Local. Private. Encrypted.` line, the two password fields with a compact show/hide icon, and `Create vault`.
 - Setup opened the full dashboard window (`1266x754` content area); locking returned to the small window showing `Unlock your vault` with a single password field.
 - Unlocking again returned to the dashboard.
 - The compact show/hide icon toggled the master password field between `password` and `text` without changing the small window size.

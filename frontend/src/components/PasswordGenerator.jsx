@@ -42,13 +42,13 @@ export default function PasswordGenerator({ onUse, onCopy, onClose }) {
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--panel-2)] p-4">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel-2)] p-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">Password generator</h3>
         <button
           type="button"
           onClick={onClose}
-          className="text-xs text-[var(--muted)] hover:text-[var(--accent)]"
+          className="text-xs text-[var(--muted)] transition hover:text-[var(--accent)]"
         >
           Close
         </button>
@@ -69,7 +69,7 @@ export default function PasswordGenerator({ onUse, onCopy, onClose }) {
         />
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-3">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
         {OPTION_LABELS.map(([key, label]) => (
           <label key={key} className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
             <input
@@ -87,7 +87,7 @@ export default function PasswordGenerator({ onUse, onCopy, onClose }) {
         type="button"
         onClick={handleGenerate}
         disabled={busy}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--field)] px-3 py-2 text-xs font-medium transition hover:border-[var(--accent)]"
+        className="kc-btn-secondary mt-4 w-full"
       >
         <RefreshCw size={14} />
         {busy ? 'Generating...' : 'Generate'}
@@ -95,22 +95,19 @@ export default function PasswordGenerator({ onUse, onCopy, onClose }) {
 
       {password && (
         <div className="mt-3 flex items-center gap-2">
-          <code className="min-w-0 flex-1 truncate rounded-lg bg-[var(--field)] px-3 py-2 text-xs text-[var(--accent)]">
+          <code className="min-w-0 flex-1 truncate rounded-xl bg-[var(--field)] px-3 py-2 text-xs text-[var(--accent)]">
             {password}
           </code>
           <button
             type="button"
             onClick={handleCopy}
-            title="Copy"
-            className="rounded-lg border border-[var(--border)] p-2 text-[var(--muted)] hover:text-[var(--accent)]"
+            title="Copy generated password"
+            aria-label="Copy generated password"
+            className="kc-icon-btn"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
           </button>
-          <button
-            type="button"
-            onClick={() => onUse(password)}
-            className="rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
-          >
+          <button type="button" onClick={() => onUse(password)} className="kc-btn-primary px-3">
             Use
           </button>
         </div>

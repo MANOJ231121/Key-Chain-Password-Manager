@@ -1,7 +1,7 @@
 const { getDb } = require('../config/database');
 const { AppError } = require('../utils/errors');
 
-const DEFAULTS = Object.freeze({ autoLockMinutes: 5, theme: 'dark' });
+const DEFAULTS = Object.freeze({ autoLockMinutes: 5, theme: 'light' });
 const SETTINGS_ID = 'app';
 
 function nowIso() {

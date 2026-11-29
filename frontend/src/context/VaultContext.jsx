@@ -27,7 +27,8 @@ async function call(channel, payload) {
 export function VaultProvider({ children }) {
   const [status, setStatus] = useState({ configured: null, unlocked: false, loading: true });
   const [credentials, setCredentials] = useState([]);
-  const [settings, setSettings] = useState({ autoLockMinutes: 5, theme: 'dark' });
+  const [notes, setNotes] = useState([]);
+  const [settings, setSettings] = useState({ autoLockMinutes: 5, theme: 'light' });
   const [health, setHealth] = useState(null);
   const [version, setVersion] = useState('');
   const [notice, setNotice] = useState('');
@@ -42,7 +43,10 @@ export function VaultProvider({ children }) {
   const refreshStatus = useCallback(async () => {
     const next = await call('auth:status');
     setStatus({ configured: next.configured, unlocked: next.unlocked, loading: false });
-    if (!next.unlocked) setCredentials([]);
+    if (!next.unlocked) {
+      setCredentials([]);
+      setNotes([]);
+    }
     return next;
   }, []);
 
@@ -52,21 +56,29 @@ export function VaultProvider({ children }) {
     return list;
   }, []);
 
+  const loadNotes = useCallback(async () => {
+    const list = await call('notes:list');
+    setNotes(list);
+    return list;
+  }, []);
+
   const loadSettings = useCallback(async () => {
     const next = await call('settings:get');
     setSettings(next);
-    document.documentElement.setAttribute('data-theme', next.theme || 'dark');
+    document.documentElement.setAttribute('data-theme', next.theme || 'light');
     return next;
   }, []);
 
   useEffect(() => {
     let active = true;
+    document.documentElement.setAttribute('data-theme', 'light');
 
     (async () => {
       try {
         const current = await refreshStatus();
         if (active && current.unlocked) {
           await loadCredentials();
+          await loadNotes();
           await loadSettings();
         }
         const appVersion = await call('app:version');
@@ -82,6 +94,7 @@ export function VaultProvider({ children }) {
     const unsubscribe = window.keychain?.onAutoLock(() => {
       setStatus((prev) => ({ ...prev, unlocked: false }));
       setCredentials([]);
+      setNotes([]);
       showNotice('Vault locked after inactivity.');
     });
 
@@ -90,7 +103,7 @@ export function VaultProvider({ children }) {
       unsubscribe?.();
       clearTimeout(noticeTimer.current);
     };
-  }, [refreshStatus, loadCredentials, loadSettings, showNotice]);
+  }, [refreshStatus, loadCredentials, loadNotes, loadSettings, showNotice]);
 
   const setup = async (masterPassword) => {
     const result = await call('auth:setup', { masterPassword });
@@ -108,6 +121,8 @@ export function VaultProvider({ children }) {
 
   const lock = async () => {
     await call('auth:lock');
+    setCredentials([]);
+    setNotes([]);
   };
 
   const changePassword = async (currentPassword, newMasterPassword) => {
@@ -131,6 +146,21 @@ export function VaultProvider({ children }) {
     showNotice('Credential deleted.');
   };
 
+  const saveNote = async (input, id) => {
+    const result = id
+      ? await call('notes:update', { id, ...input })
+      : await call('notes:create', input);
+    await loadNotes();
+    showNotice(id ? 'Note updated.' : 'Note saved.');
+    return result;
+  };
+
+  const removeNote = async (id) => {
+    await call('notes:delete', { id });
+    await loadNotes();
+    showNotice('Note deleted.');
+  };
+
   const generatePassword = async (options) => {
     const result = await call('password:generate', options);
     return result.password;
@@ -142,9 +172,13 @@ export function VaultProvider({ children }) {
   };
 
   const updateSettings = async (patch) => {
-    const next = await call('settings:update', patch);
+    const next = await call('settings:update', {
+      autoLockMinutes: settings.autoLockMinutes,
+      theme: settings.theme,
+      ...patch,
+    });
     setSettings(next);
-    document.documentElement.setAttribute('data-theme', next.theme || 'dark');
+    document.documentElement.setAttribute('data-theme', next.theme || 'light');
     showNotice('Settings saved.');
     return next;
   };
@@ -158,6 +192,7 @@ export function VaultProvider({ children }) {
   const value = {
     status,
     credentials,
+    notes,
     settings,
     health,
     version,
@@ -169,6 +204,8 @@ export function VaultProvider({ children }) {
     changePassword,
     saveCredential,
     removeCredential,
+    saveNote,
+    removeNote,
     generatePassword,
     copyText,
     updateSettings,
