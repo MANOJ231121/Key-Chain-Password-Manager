@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #002b38;
+  --color-teal: #003d4a;
+  --color-cyan: #73e5e5;
+  --color-lightcyan: #a0f0ef;
+  --color-offwhite: #f5ffff;
+  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+:root,
+[data-theme="dark"] {
+  --bg: #002b38;
+  --panel: #003d4a;
+  --panel-2: #04323f;
+  --field: rgba(0, 43, 56, 0.72);
+  --border: rgba(115, 229, 229, 0.18);
+  --text: #f5ffff;
+  --muted: #a2c3c7;
+  --accent: #73e5e5;
+  --accent-hover: #a0f0ef;
+  --on-accent: #002b38;
+  --danger: #ff8a8a;
+}
+
+[data-theme="light"] {
+  --bg: #e8f5f5;
+  --panel: #ffffff;
+  --panel-2: #f5ffff;
+  --field: #f5ffff;
+  --border: rgba(0, 61, 74, 0.16);
+  --text: #002b38;
+  --muted: #4f7075;
+  --accent: #003d4a;
+  --accent-hover: #002b38;
+  --on-accent: #f5ffff;
+  --danger: #c62828;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}

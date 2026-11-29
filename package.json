@@ -1,0 +1,87 @@
+{
+  "name": "key-chain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Key-Chain - a simple, secure, local Windows password manager",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "node scripts/dev.js",
+    "dev:electron": "electron .",
+    "dev:ui": "npm --prefix frontend run dev -- --host 127.0.0.1",
+    "dev:backend": "npm --prefix backend run dev",
+    "start:backend": "npm --prefix backend start",
+    "init:db": "npm --prefix backend run init:db",
+    "test": "npm --prefix backend test",
+    "build:ui": "npm --prefix frontend run build",
+    "build:icon": "python scripts/make_icon.py",
+    "dir:win": "npm run build:ui && electron-builder --win --dir",
+    "dist:win": "npm run build:ui && electron-builder --win"
+  },
+  "engines": {
+    "node": ">=24.7.0"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.keychain.desktop",
+    "productName": "Key-Chain",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "frontend/dist/**/*",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!tests/**",
+          "!*.log"
+        ]
+      },
+      {
+        "from": "backend/node_modules",
+        "to": "backend/node_modules",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "runtime/win-x64",
+        "to": "runtime/win-x64",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Key-Chain-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Key-Chain"
+    },
+    "asar": true
+  }
+}

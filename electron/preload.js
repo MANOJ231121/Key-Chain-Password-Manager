@@ -1,0 +1,44 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+// Only these named channels may cross from the renderer to the main process.
+// No Node.js modules, filesystem access or unrestricted ipcRenderer are exposed.
+const ALLOWED_CHANNELS = new Set([
+  'auth:status',
+  'auth:setup',
+  'auth:unlock',
+  'auth:lock',
+  'auth:change-password',
+  'credentials:list',
+  'credentials:create',
+  'credentials:update',
+  'credentials:delete',
+  'password:generate',
+  'settings:get',
+  'settings:update',
+  'health:get',
+  'app:version',
+  'clipboard:write',
+  'window:unlocked',
+]);
+
+contextBridge.exposeInMainWorld(
+  'keychain',
+  Object.freeze({
+    invoke(channel, payload) {
+      if (!ALLOWED_CHANNELS.has(channel)) {
+        return Promise.resolve({
+          ok: false,
+          error: { code: 'BLOCKED_CHANNEL', message: 'This IPC channel is not allowed.' },
+        });
+      }
+      return ipcRenderer.invoke(channel, payload);
+    },
+
+    onAutoLock(callback) {
+      if (typeof callback !== 'function') return () => {};
+      const listener = () => callback();
+      ipcRenderer.on('vault:auto-locked', listener);
+      return () => ipcRenderer.removeListener('vault:auto-locked', listener);
+    },
+  }),
+);

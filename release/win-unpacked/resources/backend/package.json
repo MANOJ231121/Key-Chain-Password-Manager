@@ -1,0 +1,20 @@
+{
+  "name": "key-chain-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Express API for Key-Chain",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "init:db": "node scripts/init-db.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24.7.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
