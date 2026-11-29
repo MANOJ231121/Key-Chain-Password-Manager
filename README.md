@@ -8,7 +8,7 @@
 
 A simple, secure, local Windows password manager. Philosophy: **Store once. Find instantly. Copy easily.**
 
-**Status:** The React UI, Electron shell, secure IPC, SQLite-backed backend, and Windows desktop build are implemented and smoke-tested from a clean install. Setup details are in [installation.md](installation.md); test results are under [Verification performed](#verification-performed-2026-11-29). For Contribution please refer [CONTRIBUTION.md].
+**Status:** The React UI, Electron shell, secure IPC, SQLite-backed backend, and Windows desktop build are implemented and smoke-tested from a clean install. Setup details are in [installation.md](installation.md); test results are under [Verification performed](#verification-performed-2026-11-29). For Contribution please refer [CONTRIBUTION.md](CONTRIBUTION.md);
 
 ## Tech stack
 
