@@ -1,0 +1,42 @@
+directories:
+  output: release
+  buildResources: build
+appId: com.keychain.desktop
+productName: Key-Chain
+files:
+  - filter:
+      - electron/**/*
+      - frontend/dist/**/*
+      - build/icon.ico
+      - package.json
+extraResources:
+  - from: backend
+    to: backend
+    filter:
+      - '**/*'
+      - '!tests/**'
+      - '!*.log'
+  - from: backend/node_modules
+    to: backend/node_modules
+    filter:
+      - '**/*'
+  - from: runtime/win-x64
+    to: runtime/win-x64
+    filter:
+      - '**/*'
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: Key-Chain-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Key-Chain
+asar: true
+electronVersion: 45.5.0

@@ -1,9 +1,9 @@
 # Key-Chain
 
 <p align="center">
-  <img src="build/icon.png" alt="Key-Chain desktop app icon" width="104" />
+  <img src="frontend/public/logo.png" alt="Key-Chain logo" width="104" />
   <br />
-  <sub>Official logo source: <a href="frontend/public/logo.png">frontend/public/logo.png</a></sub>
+  <sub>Official logo: <a href="frontend/public/logo.png">frontend/public/logo.png</a></sub>
 </p>
 
 A simple, secure, local Windows password manager. Philosophy: **Store once. Find instantly. Copy easily.**
