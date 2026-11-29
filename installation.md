@@ -1,337 +1,126 @@
-# Installation
+# Installation Guide
 
-Back to the [README](README.md).
+Thank you for choosing **Key-Chain**, an open-source desktop password manager designed to help you securely manage your passwords locally.
 
-This file covers installation only: downloading, installing, verifying, updating, uninstalling, and building the installer from source.
+Follow the instructions below to install and run Key-Chain.
 
----
+## System Requirements
 
-## Requirements
+- Operating System: Windows 10/11 x64
+- Internet connection: Required for downloading the installer or project dependencies.
+- Storage: Sufficient space for application installation.
+- Node.js 24.7.0 or newer: Required only for building/running from source.
 
-### End user
+## Download and Install
 
-- Windows 10/11 x64.
-- No MongoDB.
-- No database server.
-- No separate Node.js installation.
+### Step 1: Download Key-Chain
 
-The app includes its own backend runtime at:
+1. Visit the Key-Chain GitHub repository:
 
-```text
-runtime\win-x64\node.exe
-```
+   ```text
+   https://github.com/MANOJ231121/Key-Chain-Password-Manager
+   ```
 
-### Contributor / building from source
+2. Navigate to the **Releases** section.
+3. Download the latest Windows installer.
+4. Make sure you download the appropriate `.exe` installer.
 
-- Windows 10/11 x64.
-- Git.
-- Node.js 24.7.0 or newer.
-- npm.
-- Python 3 with Pillow — optional, only for regenerating icons.
+### Step 2: Install Key-Chain
 
-Verify your tools:
+1. Locate the downloaded installer.
+2. Double-click the installer.
+3. Follow the installation instructions.
+4. Launch Key-Chain after installation.
 
-```powershell
+### Step 3: Start Using Key-Chain
+
+Once installed, open Key-Chain and follow the initial setup instructions.
+
+On first launch, create your master password. Remember it — there is no recovery option.
+
+You can now start managing your passwords.
+
+## Building from Source
+
+Developers who want to run Key-Chain locally can follow these steps.
+
+### Prerequisites
+
+- Node.js 24.7.0 or newer
+- npm
+- Git
+
+Check your versions:
+
+```bash
 git --version
 node -v
 npm -v
 ```
 
-Node 24.7.0+ is required because the backend uses built-in `crypto.argon2` and `node:sqlite`.
+### Clone the Repository
 
----
-
-## Download the installer
-
-Use the installer named:
-
-```text
-Key-Chain-Setup-0.1.0.exe
-```
-
-If it is not already available, build it from source using the contributor steps below.
-
----
-
-## Install on Windows
-
-1. Double-click:
-
-   ```text
-   Key-Chain-Setup-0.1.0.exe
-   ```
-
-2. If Windows SmartScreen appears, click:
-
-   ```text
-   More info → Run anyway
-   ```
-
-   The installer is unsigned because no code-signing certificate was configured.
-
-3. Choose an installation directory.
-4. Keep the default Start Menu and Desktop shortcuts if desired.
-5. Complete the installer.
-6. Launch **Key-Chain** from the Start Menu, Desktop, or installed folder.
-
-Default per-user install location:
-
-```text
-%LOCALAPPDATA%\Programs\Key-Chain
-```
-
-Executable:
-
-```text
-%LOCALAPPDATA%\Programs\Key-Chain\Key-Chain.exe
-```
-
----
-
-## What gets installed
-
-After installation, the app folder contains:
-
-```text
-Key-Chain.exe
-Uninstall Key-Chain.exe
-resources\app.asar
-resources\backend\
-resources\runtime\win-x64\node.exe
-resources\elevate.exe
-```
-
-The backend dependencies are included under:
-
-```text
-resources\backend\node_modules\
-```
-
-No MongoDB package or service is included.
-
----
-
-## Verify the installation
-
-On a clean install, launching Key-Chain should open the small login window showing:
-
-```text
-KEY-CHAIN
-Create your vault
-```
-
-Expected small window content size:
-
-```text
-408x458
-```
-
-If it shows:
-
-```text
-KEY-CHAIN
-Unlock your vault
-```
-
-then a vault already exists at the active database path. See **Installation troubleshooting** below.
-
----
-
-## Vault data location
-
-Vault data is stored locally at:
-
-```text
-%APPDATA%\key-chain\key-chain.db
-```
-
-SQLite helper files:
-
-```text
-%APPDATA%\key-chain\key-chain.db-wal
-%APPDATA%\key-chain\key-chain.db-shm
-```
-
-Open the folder quickly:
-
-1. Press **Win + R**
-2. Paste:
-
-   ```text
-   %APPDATA%\key-chain
-   ```
-
-3. Press **Enter**
-
-Do not delete or edit these files while Key-Chain is running. The database contains encrypted credential fields; the master password is never stored.
-
----
-
-## Update
-
-1. Close Key-Chain.
-2. Run the newer installer.
-3. Install over the existing directory.
-4. Launch Key-Chain again.
-
-The existing vault database remains in `%APPDATA%\key-chain`.
-
----
-
-## Uninstall
-
-1. Close Key-Chain.
-2. Open:
-
-   ```text
-   Settings → Apps → Installed apps
-   ```
-
-3. Select **Key-Chain**.
-4. Choose **Uninstall**.
-
-Uninstalling removes the program files but does not automatically delete the vault database. To fully remove the vault, delete the files in:
-
-```text
-%APPDATA%\key-chain
-```
-
-Only do this if you no longer need the vault. There is no recovery if the master password is forgotten.
-
----
-
-## Contributor: fork, clone, install, and build
-
-### 1. Fork the repository
-
-Open:
-
-```text
-https://github.com/MANOJ231121/Key-Chain-Password-Manager
-```
-
-Click **Fork**, then create the fork under your own GitHub account.
-
-### 2. Clone your fork
-
-```powershell
-git clone https://github.com/<your-username>/Key-Chain-Password-Manager.git
-cd Key-Chain-Password-Manager
-```
-
-Example:
-
-```powershell
+```bash
 git clone https://github.com/MANOJ231121/Key-Chain-Password-Manager.git
+```
+
+### Navigate to the Project
+
+```bash
 cd Key-Chain-Password-Manager
 ```
 
-### 3. Install dependencies
+### Install Dependencies
 
-```powershell
+```bash
 npm install
 npm --prefix backend install
 npm --prefix frontend install
 ```
 
-### 4. Build the Windows installer
+### Run the Application
+
+```bash
+npm run dev
+```
+
+**Note:** This starts Vite, the backend, and Electron in development mode. Press `Ctrl+C` to stop everything.
+
+For a separate development vault, set `DB_PATH` before running:
 
 ```powershell
-npm run dist:win
+$env:DB_PATH = "$env:TEMP\key-chain-dev.db"
+npm run dev
 ```
 
-Output:
+## Database
 
-```text
-release\Key-Chain-Setup-0.1.0.exe
-```
+Key-Chain uses SQLite for local data storage.
 
----
-
-## Installation troubleshooting
-
-### SmartScreen blocks the installer
-
-The installer is unsigned. Click:
-
-```text
-More info → Run anyway
-```
-
-For public distribution, sign the installer with an Authenticode certificate.
-
-### First launch shows “Unlock your vault” instead of “Create your vault”
-
-A vault database already exists at the active path.
-
-Check:
+The vault file is stored at:
 
 ```text
 %APPDATA%\key-chain\key-chain.db
 ```
 
-If it is only a test vault with no saved credentials, close Key-Chain and remove:
+Users do not need to install or configure a separate database server.
+
+## Troubleshooting
+
+If you encounter installation problems:
+
+- Ensure your Windows version is supported.
+- Download the latest available release.
+- Try reinstalling the application.
+- For source builds, make sure Node.js is 24.7.0 or newer.
+- Report any installation issues through GitHub Issues.
+
+## Need Help?
+
+If you encounter a problem, open an issue in the GitHub repository:
 
 ```text
-key-chain.db
-key-chain.db-wal
-key-chain.db-shm
+https://github.com/MANOJ231121/Key-Chain-Password-Manager/issues
 ```
 
-Then launch Key-Chain again. If it contains real credentials, do not delete it; you need the original master password.
-
-### `node` or `npm` is not recognized
-
-Install Node.js 24.7.0+, close the terminal, reopen it, and verify:
-
-```powershell
-node -v
-npm -v
-```
-
-### Build fails because `crypto.argon2` is missing
-
-Your Node.js version is too old. Install Node 24.7.0 or newer.
-
-### Old test install is still registered
-
-If Windows shows an install from a temporary folder such as:
-
-```text
-C:\Users\<you>\AppData\Local\Temp\opencode\...
-```
-
-uninstall it from:
-
-```text
-Settings → Apps → Installed apps
-```
-
-Then run the current installer again.
-
-### Electron cache error during launch
-
-Close all Key-Chain/Electron processes, then remove these folders from:
-
-```text
-%APPDATA%\key-chain
-```
-
-```text
-Cache
-Code Cache
-GPUCache
-DawnGraphiteCache
-DawnWebGPUCache
-GrShaderCache
-ShaderCache
-Shared Dictionary
-```
-
-Then launch Key-Chain again.
-
----
-
-## Historical note
-
-MongoDB was used only during early development. Current releases use SQLite; there is no Mongoose dependency, no MongoDB service to start, and no migration step for end users.
+Thank you for using Key-Chain!
