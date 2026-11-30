@@ -10,6 +10,8 @@ node_modules/
 dist/
 out/
 build/
+.vitepress/cache/
+docs/.vitepress/cache/
 *.exe
 *.msi
 
