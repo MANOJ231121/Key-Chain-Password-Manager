@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Download,
   FileText,
   KeyRound,
   Lock,
@@ -29,6 +30,7 @@ export default function DashboardPage() {
     lock,
     showNotice,
     updateSettings,
+    update,
   } = useVault();
 
   const [search, setSearch] = useState('');
@@ -125,6 +127,16 @@ export default function DashboardPage() {
           <p className="mt-1 text-[11px] leading-relaxed text-[var(--muted)]">
             Your vault stays on this device. No cloud, no account.
           </p>
+          {update.status === 'ready' && (
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-soft)] px-3 py-2 text-[11px] font-semibold text-[var(--accent)] transition hover:brightness-95"
+            >
+              <Download size={13} />
+              Update {update.availableVersion ? `v${update.availableVersion} ` : ''}ready
+            </button>
+          )}
         </div>
       </aside>
 

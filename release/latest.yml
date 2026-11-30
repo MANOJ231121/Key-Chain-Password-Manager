@@ -1,8 +1,8 @@
-version: 0.1.0
+version: 0.2.0
 files:
-  - url: Key-Chain-Setup-0.1.0.exe
-    sha512: 52uaWE8nY+Sd8sr1aXKchyUDEtkexoYXUFkeEIvCpLTY7WhExMjhbyjEawmv5ehiHdL2lye54NMxHzCqopf9rg==
-    size: 149930703
-path: Key-Chain-Setup-0.1.0.exe
-sha512: 52uaWE8nY+Sd8sr1aXKchyUDEtkexoYXUFkeEIvCpLTY7WhExMjhbyjEawmv5ehiHdL2lye54NMxHzCqopf9rg==
-releaseDate: '2026-11-29T12:52:55.073Z'
+  - url: Key-Chain-Setup-0.2.0.exe
+    sha512: sy96IQ7jA+o/SPqD1qDaXpn6p6gtLR58mq9ijY0xMkFhvnPzYbI5iB0NncsWiyMKJ0ectVNp3eYAfSNRvjKx2w==
+    size: 150256170
+path: Key-Chain-Setup-0.2.0.exe
+sha512: sy96IQ7jA+o/SPqD1qDaXpn6p6gtLR58mq9ijY0xMkFhvnPzYbI5iB0NncsWiyMKJ0ectVNp3eYAfSNRvjKx2w==
+releaseDate: '2026-11-30T09:43:52.062Z'

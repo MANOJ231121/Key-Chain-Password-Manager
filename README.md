@@ -81,7 +81,8 @@ The renderer talks only through the preload whitelist; the backend session token
 - Encrypted secure notes with title/content, search, copy, edit, and delete confirmation.
 - `Ctrl+K` / `Cmd+K` focuses the search field.
 - Password generator with selectable character sets and an “Use” action.
-- Settings drawer: auto-lock duration, dark/light theme, database status, app version.
+- Settings drawer: auto-lock duration, dark/light theme, database status, app version, and update status.
+- Automatic updates from GitHub Releases in installed builds: background download, progress, install-on-quit, and a manual “Install now” action.
 - Master password change: credentials and notes remain decryptable, and old sessions are invalidated.
 
 ## Security model
@@ -106,6 +107,7 @@ data key held only in the backend's in-process session, addressed by a random be
 - Failed unlocks are limited to 5 per 30 seconds; unrelated HTTP origins are rejected with 403.
 - Electron uses `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`. The renderer has no direct Node access and never receives the backend session token; all privileged calls go through a named IPC whitelist. Clipboard writes happen in the main process.
 - The packaged backend runs under the bundled standard Node runtime because Electron's embedded Node does not implement `crypto.argon2`.
+- The updater is the only intentional outbound network feature, and it runs in installed builds only. It reads GitHub Releases metadata and downloads installer files; vault data is never uploaded. Update state crosses the preload whitelist as plain status, never as updater internals or filesystem access.
 
 ## Credential storage
 
@@ -170,6 +172,18 @@ Key-Chain/
 
 Master passwords must be 12–128 characters. Note titles are required (max 120 characters) and note content is limited to 10,000 characters. Validation errors use `{error:{code,message}}`.
 
+## Publishing an update
+
+Installed copies use `electron-updater` with the GitHub Releases provider configured in `package.json` (`build.publish`). To publish a new version:
+
+1. Increase `version` in `package.json` (and commit the matching `package-lock.json`).
+2. Build the installer with `npm run dist:win`.
+3. Confirm `release\latest.yml`, `release\Key-Chain-Setup-<version>.exe`, and the `.exe.blockmap` file were generated.
+4. Create a GitHub Release with tag `v<version>` and upload **all three** files. `latest.yml` and the blockmap are required for delta/full update checks.
+5. Alternatively, with a GitHub token configured, `npm run release:win` builds and publishes the release assets directly.
+
+Development runs (`npm run dev` / `npm start`) never check for updates. A downloaded update is installed when Key-Chain quits, or immediately via **Settings → Updates → Install now**. The vault database at `%APPDATA%\key-chain\key-chain.db` stays in place during an update.
+
 ## Verification performed (2026-11-29)
 
 **Backend and UI**
@@ -178,7 +192,7 @@ Master passwords must be 12–128 characters. Note titles are required (max 120 
 - `npm run build:ui` succeeded with Vite (`2182` modules transformed).
 - `npm --prefix backend audit` and `npm --prefix frontend audit` → **0 vulnerabilities** after adding the bundled local brand-icon set.
 - Root `npm audit` → **6 moderate advisories in electron-builder dev tooling only**; they are build-time dependencies, not shipped backend/runtime code.
-- `npm run dist:win` rebuilt `release\Key-Chain-Setup-0.1.0.exe` after the UI changes.
+- `npm run dist:win` rebuilt `release\Key-Chain-Setup-0.2.0.exe`; `latest.yml`, the `.exe.blockmap`, and `resources\app-update.yml` were generated for the updater.
 
 **Current UI check**
 
@@ -221,4 +235,5 @@ Verified previously through the Chrome DevTools Protocol against a Windows insta
 **Not verified**
 
 - The 30-second failed-unlock cooldown expiry was not waited out (the cooldown trigger is covered by tests).
+- End-to-end installation from a published GitHub Release was not exercised yet; it requires uploading the v0.2.0 installer, `latest.yml`, and blockmap as a new release. A packaged-build check did reach GitHub and correctly reported that the existing v0.1.0 release has no `latest.yml`.
 - Code-signing/SmartScreen behavior for an unsigned local build is documented in [installation.md](installation.md).

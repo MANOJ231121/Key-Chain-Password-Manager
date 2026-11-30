@@ -21,6 +21,9 @@ const ALLOWED_CHANNELS = new Set([
   'settings:update',
   'health:get',
   'app:version',
+  'update:status',
+  'update:check',
+  'update:install',
   'clipboard:write',
   'window:unlocked',
 ]);
@@ -43,6 +46,13 @@ contextBridge.exposeInMainWorld(
       const listener = () => callback();
       ipcRenderer.on('vault:auto-locked', listener);
       return () => ipcRenderer.removeListener('vault:auto-locked', listener);
+    },
+
+    onUpdaterState(callback) {
+      if (typeof callback !== 'function') return () => {};
+      const listener = (_event, state) => callback(state);
+      ipcRenderer.on('update:state', listener);
+      return () => ipcRenderer.removeListener('update:state', listener);
     },
   }),
 );

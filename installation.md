@@ -40,6 +40,19 @@ On first launch, create your master password. Remember it — there is no recove
 
 You can now start managing your passwords.
 
+## Automatic Updates
+
+Installed versions of Key-Chain check GitHub Releases when the app starts and every 30 minutes while it is open.
+
+When a newer version is available:
+
+1. The update downloads in the background.
+2. Settings → Updates shows the status and download progress.
+3. The update installs automatically the next time you close Key-Chain.
+4. You can also choose **Check now** or **Install now** in Settings → Updates.
+
+An internet connection is needed only for update checks and downloads. Your password vault is still stored locally and is never uploaded.
+
 ## Building from Source
 
 Developers who want to run Key-Chain locally can follow these steps.

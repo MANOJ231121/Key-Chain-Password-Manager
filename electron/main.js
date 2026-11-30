@@ -1,10 +1,13 @@
 const { app, BrowserWindow, clipboard, dialog, ipcMain } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const { spawn } = require('node:child_process');
 const http = require('node:http');
 const path = require('node:path');
 
 const PORT = Number(process.env.KEYCHAIN_PORT || 3001);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
+const UPDATE_START_DELAY_MS = 10 * 1000;
+const UPDATE_CHECK_INTERVAL_MS = 30 * 60 * 1000;
 
 let backendProcess = null;
 let mainWindow = null;
@@ -14,6 +17,17 @@ let lastActivityAt = Date.now();
 let autoLockMinutes = 5;
 let autoLocking = false;
 let shuttingDown = false;
+let updateCheckInProgress = false;
+let updateStartTimer = null;
+let updateCheckTimer = null;
+let updateState = {
+  status: 'idle',
+  currentVersion: '',
+  availableVersion: null,
+  progress: 0,
+  message: '',
+  error: null,
+};
 
 // Packaged launches have no console; forwarding child output there only risks
 // asynchronous EPIPE errors. Keep the output for development runs.
@@ -179,6 +193,192 @@ function handle(channel, handler) {
   });
 }
 
+/** Keep raw HTTP headers/stack traces out of the renderer-facing state. */
+function shortUpdaterError(error) {
+  const raw = String(error?.message || error || 'Unknown updater error.');
+  if (raw.includes('Cannot find latest.yml')) {
+    return 'The latest GitHub Release is missing latest.yml.';
+  }
+  if (raw.includes('404')) return 'Update metadata was not found on GitHub Releases.';
+  return raw.split('\n')[0].slice(0, 240);
+}
+
+/** Send updater state to both windows; the renderer never sees updater internals. */
+function sendUpdateState(patch = {}) {
+  updateState = {
+    ...updateState,
+    ...patch,
+    currentVersion: patch.currentVersion || updateState.currentVersion || app.getVersion(),
+  };
+
+  for (const target of [loginWindow, mainWindow]) {
+    if (target && !target.isDestroyed() && !target.webContents.isDestroyed()) {
+      target.webContents.send('update:state', updateState);
+    }
+  }
+
+  writeLine(process.stdout, `[updater] ${updateState.status}: ${updateState.message}\n`);
+}
+
+function configureUpdater() {
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowDowngrade = false;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.logger = {
+    info: (message) => writeLine(process.stdout, `[updater] ${message}\n`),
+    warn: (message) => writeLine(process.stderr, `[updater] ${message}\n`),
+    error: (message) => writeLine(process.stderr, `[updater] ${message}\n`),
+    debug: (message) => writeLine(process.stdout, `[updater] ${message}\n`),
+  };
+
+  autoUpdater.on('checking-for-update', () => {
+    updateCheckInProgress = true;
+    sendUpdateState({ status: 'checking', message: 'Checking for updates...', error: null });
+  });
+
+  autoUpdater.on('update-available', (info) => {
+    sendUpdateState({
+      status: 'downloading',
+      availableVersion: info?.version || null,
+      progress: 0,
+      message: `Version ${info?.version || ''} is downloading in the background.`.trim(),
+      error: null,
+    });
+  });
+
+  autoUpdater.on('update-not-available', (info) => {
+    sendUpdateState({
+      status: 'up-to-date',
+      availableVersion: info?.version || null,
+      progress: 0,
+      message: 'You are on the latest version.',
+      error: null,
+    });
+  });
+
+  autoUpdater.on('download-progress', (progress) => {
+    const percent = Math.max(0, Math.min(100, Math.round(progress.percent || 0)));
+    sendUpdateState({
+      status: 'downloading',
+      progress: percent,
+      message: `Downloading update ${percent}%`,
+      error: null,
+    });
+  });
+
+  autoUpdater.on('update-downloaded', (info) => {
+    sendUpdateState({
+      status: 'ready',
+      availableVersion: info?.version || null,
+      progress: 100,
+      message: `Version ${info?.version || ''} is ready. It will install when Key-Chain closes.`.trim(),
+      error: null,
+    });
+  });
+
+  autoUpdater.on('error', (error) => {
+    sendUpdateState({
+      status: 'error',
+      message: 'Could not check for updates.',
+      error: shortUpdaterError(error),
+    });
+  });
+}
+
+async function checkForUpdates({ manual = false } = {}) {
+  if (!app.isPackaged) {
+    sendUpdateState({
+      status: 'unavailable',
+      message: 'Updates are available in the installed application only.',
+      error: null,
+    });
+    return updateState;
+  }
+
+  // A completed download must remain visible until it is installed.
+  if (updateCheckInProgress || ['downloading', 'ready', 'installing'].includes(updateState.status)) {
+    return updateState;
+  }
+
+  updateCheckInProgress = true;
+  sendUpdateState({ status: 'checking', message: 'Checking for updates...', error: null });
+
+  try {
+    const result = await autoUpdater.checkForUpdates();
+    const remoteVersion = result?.updateInfo?.version;
+
+    if (
+      remoteVersion &&
+      remoteVersion === app.getVersion() &&
+      !['downloading', 'ready'].includes(updateState.status)
+    ) {
+      sendUpdateState({ status: 'up-to-date', message: 'You are on the latest version.' });
+    }
+  } catch (error) {
+    sendUpdateState({
+      status: 'error',
+      message: 'Could not check for updates.',
+      error: shortUpdaterError(error),
+    });
+    if (manual) throw error;
+  } finally {
+    updateCheckInProgress = false;
+  }
+
+  return updateState;
+}
+
+async function installUpdate() {
+  if (!app.isPackaged) {
+    throw new Error('Updates can only be installed from the installed application.');
+  }
+  if (updateState.status !== 'ready') {
+    throw new Error('No downloaded update is ready to install.');
+  }
+
+  sendUpdateState({ status: 'installing', message: 'Installing update and restarting...' });
+
+  // Do not leave decrypted vault material in memory across a restart.
+  if (sessionToken) {
+    try {
+      await api('/auth/lock', { method: 'POST' });
+    } catch {
+      // The backend may already be gone; clearing the in-memory token is enough.
+    }
+    sessionToken = null;
+  }
+
+  shuttingDown = true;
+  if (backendProcess && !backendProcess.killed) backendProcess.kill();
+
+  // Give the renderer time to receive the final state before the app is replaced.
+  setTimeout(() => autoUpdater.quitAndInstall(false, true), 300);
+  return true;
+}
+
+function startUpdater() {
+  configureUpdater();
+  sendUpdateState({
+    currentVersion: app.getVersion(),
+    status: app.isPackaged ? 'idle' : 'unavailable',
+    message: app.isPackaged
+      ? 'Updates are checked automatically on startup.'
+      : 'Updates are available in the installed application only.',
+    error: null,
+  });
+
+  if (!app.isPackaged) return;
+
+  updateStartTimer = setTimeout(() => {
+    checkForUpdates().catch(() => {});
+  }, UPDATE_START_DELAY_MS);
+
+  updateCheckTimer = setInterval(() => {
+    checkForUpdates().catch(() => {});
+  }, UPDATE_CHECK_INTERVAL_MS);
+}
+
 async function loadAutoLockSetting() {
   try {
     const settings = await api('/settings');
@@ -308,6 +508,12 @@ function setupIpc() {
 
   handle('health:get', () => api('/health', { auth: false }));
   handle('app:version', () => app.getVersion());
+  handle('update:status', () => updateState);
+  handle('update:check', async () => {
+    await checkForUpdates({ manual: true });
+    return updateState;
+  });
+  handle('update:install', () => installUpdate());
   handle('window:unlocked', () => {
     showDashboard();
     return true;
@@ -449,12 +655,15 @@ function initialize() {
     setupIpc();
     startAutoLockTimer();
     showLoginWindow();
+    startUpdater();
   });
 
   app.on('window-all-closed', () => app.quit());
 
   app.on('before-quit', () => {
     shuttingDown = true;
+    if (updateStartTimer) clearTimeout(updateStartTimer);
+    if (updateCheckTimer) clearInterval(updateCheckTimer);
     if (backendProcess && !backendProcess.killed) backendProcess.kill();
   });
 }

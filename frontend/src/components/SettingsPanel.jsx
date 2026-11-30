@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Check, Database, Lock, LogOut, Moon, Sun, X } from 'lucide-react';
+import { Check, Database, Download, Lock, LogOut, Moon, RefreshCw, Sun, X } from 'lucide-react';
 import { useVault } from '../context/VaultContext';
 
 export default function SettingsPanel({ onClose }) {
-  const { settings, updateSettings, changePassword, lock, refreshHealth, health, version, showNotice } =
-    useVault();
+  const {
+    settings,
+    updateSettings,
+    changePassword,
+    lock,
+    refreshHealth,
+    health,
+    version,
+    update,
+    checkForUpdates,
+    installUpdate,
+    showNotice,
+  } = useVault();
 
   const [autoLockMinutes, setAutoLockMinutes] = useState(String(settings.autoLockMinutes));
   const [theme, setTheme] = useState(settings.theme || 'light');
@@ -12,6 +23,7 @@ export default function SettingsPanel({ onClose }) {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [updateBusy, setUpdateBusy] = useState(false);
 
   useEffect(() => {
     refreshHealth().catch(() => {});
@@ -57,7 +69,47 @@ export default function SettingsPanel({ onClose }) {
     }
   }
 
+  async function handleCheckUpdate() {
+    setUpdateBusy(true);
+    try {
+      await checkForUpdates();
+    } catch (error) {
+      showNotice(error.message);
+    } finally {
+      setUpdateBusy(false);
+    }
+  }
+
+  async function handleInstallUpdate() {
+    setUpdateBusy(true);
+    try {
+      await installUpdate();
+    } catch (error) {
+      showNotice(error.message);
+      setUpdateBusy(false);
+    }
+  }
+
   const dbStatus = health?.database?.status || 'checking';
+  const updateLabels = {
+    idle: 'Idle',
+    checking: 'Checking',
+    downloading: 'Downloading',
+    ready: 'Ready',
+    'up-to-date': 'Current',
+    unavailable: 'Installed builds only',
+    installing: 'Installing',
+    error: 'Error',
+  };
+  const updateLabel = updateLabels[update.status] || 'Idle';
+  const updateWorking =
+    updateBusy || ['checking', 'downloading', 'installing'].includes(update.status);
+  const updateTone =
+    update.status === 'ready' || update.status === 'up-to-date'
+      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+      : update.status === 'error'
+        ? 'bg-[var(--danger-soft)] text-[var(--danger)]'
+        : 'bg-[var(--panel-2)] text-[var(--muted)]';
 
   return (
     <div
@@ -188,6 +240,62 @@ export default function SettingsPanel({ onClose }) {
           </section>
 
           <section className="border-t border-[var(--border)] pt-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                Updates
+              </h3>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${updateTone}`}>
+                {updateLabel}
+              </span>
+            </div>
+
+            <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">
+              {update.message || 'Checking for updates when the app starts.'}
+            </p>
+
+            {update.status === 'downloading' && (
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
+                <div
+                  className="h-full rounded-full bg-[var(--accent)] transition-all"
+                  style={{ width: `${Math.min(100, Math.max(0, update.progress || 0))}%` }}
+                />
+              </div>
+            )}
+
+            {update.status === 'error' && update.error && (
+              <p className="mt-2 text-[10px] leading-relaxed text-[var(--danger)]">{update.error}</p>
+            )}
+
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={handleCheckUpdate}
+                disabled={updateWorking || update.status === 'unavailable'}
+                className="kc-btn-secondary flex-1"
+              >
+                <RefreshCw size={14} />
+                {updateWorking ? 'Please wait...' : 'Check now'}
+              </button>
+              {update.status === 'ready' && (
+                <button
+                  type="button"
+                  onClick={handleInstallUpdate}
+                  disabled={updateWorking}
+                  className="kc-btn-primary flex-1"
+                >
+                  <Download size={14} />
+                  Install now
+                </button>
+              )}
+            </div>
+
+            <p className="mt-2 text-[10px] leading-relaxed text-[var(--faint)]">
+              Updates download in the background and install when Key-Chain closes. Your local vault
+              file is not changed by an update.
+            </p>
+          </section>
+
+          <section className="border-t border-[var(--border)] pt-5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
               About
             </h3>
@@ -208,7 +316,7 @@ export default function SettingsPanel({ onClose }) {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-[var(--muted)]">Application version</span>
-                <span className="font-medium">{version || '0.1.0'}</span>
+                <span className="font-medium">{version || update.currentVersion || 'unknown'}</span>
               </div>
             </div>
           </section>

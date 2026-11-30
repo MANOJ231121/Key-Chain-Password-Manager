@@ -31,6 +31,14 @@ export function VaultProvider({ children }) {
   const [settings, setSettings] = useState({ autoLockMinutes: 5, theme: 'light' });
   const [health, setHealth] = useState(null);
   const [version, setVersion] = useState('');
+  const [update, setUpdate] = useState({
+    status: 'idle',
+    currentVersion: '',
+    availableVersion: null,
+    progress: 0,
+    message: '',
+    error: null,
+  });
   const [notice, setNotice] = useState('');
   const noticeTimer = useRef(null);
 
@@ -104,6 +112,26 @@ export function VaultProvider({ children }) {
       clearTimeout(noticeTimer.current);
     };
   }, [refreshStatus, loadCredentials, loadNotes, loadSettings, showNotice]);
+
+  // Updater state is pushed from the main process; fetch the latest snapshot in
+  // case a check finished before this window subscribed.
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = window.keychain?.onUpdaterState((state) => {
+      if (active) setUpdate(state);
+    });
+
+    call('update:status')
+      .then((state) => {
+        if (active) setUpdate(state);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }, []);
 
   const setup = async (masterPassword) => {
     const result = await call('auth:setup', { masterPassword });
@@ -189,6 +217,19 @@ export function VaultProvider({ children }) {
     return next;
   };
 
+  const checkForUpdates = async () => {
+    const state = await call('update:check');
+    setUpdate(state);
+    if (state?.status === 'error') {
+      showNotice(state.error || state.message || 'Update check failed.');
+    }
+    return state;
+  };
+
+  const installUpdate = async () => {
+    await call('update:install');
+  };
+
   const value = {
     status,
     credentials,
@@ -196,6 +237,7 @@ export function VaultProvider({ children }) {
     settings,
     health,
     version,
+    update,
     notice,
     showNotice,
     setup,
@@ -210,6 +252,8 @@ export function VaultProvider({ children }) {
     copyText,
     updateSettings,
     refreshHealth,
+    checkForUpdates,
+    installUpdate,
   };
 
   return <VaultContext.Provider value={value}>{children}</VaultContext.Provider>;
