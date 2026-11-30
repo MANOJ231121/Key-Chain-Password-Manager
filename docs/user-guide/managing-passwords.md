@@ -2,7 +2,7 @@
 
 The **Passwords** view is the main workspace. A quick entry form sits on the left and your saved credentials are listed on the right.
 
-<ScreenshotFrame caption="The Passwords view with the entry form and credential table." hint="docs/public/screenshots/dashboard-passwords.png" />
+<ScreenshotFrame caption="The Passwords view with the entry form and credential table." src="/screenshots/password-dashboard.png" />
 
 ## Add a credential
 
@@ -24,7 +24,7 @@ Key-Chain normalizes the website into a domain for display and search. Brand log
 | Password | Required, up to 512 characters |
 | Notes | Optional, up to 2,000 characters |
 
-<ScreenshotFrame caption="The credential form with the password generator open." hint="docs/public/screenshots/credential-form.png" />
+<ScreenshotFrame caption="The credential form with the password generator open." src="/screenshots/password-generator.png" />
 
 ## Find a credential
 
@@ -42,7 +42,7 @@ The table shows the newest credentials first. Each row includes the site icon, w
 After copying a password, clear your clipboard when you are finished, especially on a shared computer.
 :::
 
-<ScreenshotFrame caption="Credential actions: reveal, copy username, and copy password." hint="docs/public/screenshots/credential-actions.png" />
+<ScreenshotFrame caption="Credential actions: reveal, copy username, and copy password." src="/screenshots/password-generator-result.png" />
 
 ## Edit a credential
 

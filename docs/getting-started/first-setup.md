@@ -28,7 +28,7 @@ Once the vault exists, enter your master password and choose **Unlock**. The sma
 
 Wrong passwords are rejected by AES-GCM authentication. After several failed attempts, unlocks are temporarily limited.
 
-<ScreenshotFrame caption="Unlocking an existing vault." hint="docs/public/screenshots/first-setup-unlock.png" />
+<ScreenshotFrame caption="Unlocking an existing vault." src="/screenshots/first-setup-unlock.png" />
 
 ## 4. Configure your workspace
 
@@ -41,7 +41,7 @@ Open **Settings** from the dashboard to adjust:
 | Updates | Check now and install available updates | Automatic |
 | Master password | Change the master password | — |
 
-<ScreenshotFrame caption="The Settings drawer with theme, auto-lock, and update controls." hint="docs/public/screenshots/settings-panel.png" />
+<ScreenshotFrame caption="The Settings drawer with theme, auto-lock, and update controls." src="/screenshots/settings-security1.png" />
 
 ## 5. Add your first credential
 
@@ -55,7 +55,7 @@ Go to the **Passwords** view and use the quick entry form on the left:
 
 See [Managing Passwords](/user-guide/managing-passwords) for the full workflow.
 
-<ScreenshotFrame caption="The dashboard with the credential form and saved-password list." hint="docs/public/screenshots/dashboard-passwords.png" />
+<ScreenshotFrame caption="The dashboard with the credential form and saved-password list." src="/screenshots/password-dashboard.png" />
 
 ## 6. Lock when you are done
 

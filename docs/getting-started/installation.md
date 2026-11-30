@@ -17,7 +17,7 @@ Key-Chain is a Windows desktop application. The installer bundles the Electron s
 2. Go to **Releases**.
 3. Download the latest `Key-Chain-Setup-<version>.exe` file.
 
-<ScreenshotFrame caption="The latest release page with the Windows installer." hint="docs/public/screenshots/installation-download.png" />
+<ScreenshotFrame src="/screenshots/latest_release.png" caption="The Latest Version Release" />
 
 ## Run the installer
 
@@ -27,7 +27,7 @@ Key-Chain is a Windows desktop application. The installer bundles the Electron s
 4. Complete the setup wizard.
 5. Launch Key-Chain from the desktop shortcut or Start menu.
 
-<ScreenshotFrame caption="The Key-Chain installation wizard." hint="docs/public/screenshots/installation-wizard.png" />
+<ScreenshotFrame caption="The Key-Chain installation wizard." src="/screenshots/installation-wizard.png" />
 
 ::: tip SmartScreen warning
 The current installer is unsigned. Windows SmartScreen may show a warning the first time you run it. This is expected until Authenticode signing is configured. Only download installers from the official GitHub Releases page.

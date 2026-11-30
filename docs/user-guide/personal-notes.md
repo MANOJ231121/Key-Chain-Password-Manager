@@ -2,7 +2,7 @@
 
 Use **Secure notes** for information that does not fit the credential form: recovery codes, software license keys, private URLs, Wi-Fi details, or other short text you want to keep encrypted with the vault.
 
-<ScreenshotFrame caption="The Secure notes view with a note list and editor." hint="docs/public/screenshots/secure-notes.png" />
+<ScreenshotFrame caption="The Secure notes view with a note list and editor." src="/screenshots/secure-notes.png" />
 
 ## Create a note
 
@@ -22,7 +22,7 @@ Both the title and the content are encrypted with AES-256-GCM before they are wr
 
 The search box filters notes by their decrypted title and content while the vault is unlocked. Use the copy button on a note to copy its content to the clipboard.
 
-<ScreenshotFrame caption="Searching and copying a secure note." hint="docs/public/screenshots/secure-notes-actions.png" />
+<ScreenshotFrame caption="Searching and copying a secure note." src="/screenshots/secure-notes-actions.png" />
 
 ## Edit and delete
 

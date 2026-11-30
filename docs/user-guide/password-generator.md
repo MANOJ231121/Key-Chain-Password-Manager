@@ -6,7 +6,7 @@ The generator creates a strong, random password for a new credential or for any 
 
 In the **Passwords** view, open the quick entry form and choose **Generate password**. The generator panel appears inside the form.
 
-<ScreenshotFrame caption="The password generator panel inside the credential form." hint="docs/public/screenshots/password-generator.png" />
+<ScreenshotFrame caption="The password generator panel inside the credential form." src="/screenshots/password-generator.png" />
 
 ## Choose your options
 
@@ -31,7 +31,7 @@ For important accounts, use at least 16 characters and enable all character sets
 
 The generated value is shown in the panel until it is replaced or the generator is closed.
 
-<ScreenshotFrame caption="A generated password with Copy and Use actions." hint="docs/public/screenshots/password-generator-result.png" />
+<ScreenshotFrame caption="A generated password with Copy and Use actions." src="/screenshots/password-generator-result.png" />
 
 ## Good practices
 
