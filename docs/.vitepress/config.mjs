@@ -36,40 +36,39 @@ export default defineConfig({
       prev: 'Previous page',
       next: 'Next page'
     },
-    nav: [
-      { text: 'Getting Started', link: '/getting-started/installation' },
-      { text: 'User Guide', link: '/user-guide/managing-passwords' },
-      { text: 'Security', link: '/security' },
-      { text: 'Developer Guide', link: '/developer-guide/architecture' },
-      { text: 'FAQ', link: '/faq' }
-    ],
     sidebar: [
-      { text: 'Home', link: '/' },
       {
-        text: 'Getting Started',
+        text: 'Main Navigation',
+        collapsed: false,
         items: [
-          { text: 'Installation', link: '/getting-started/installation' },
-          { text: 'First Setup', link: '/getting-started/first-setup' }
+          { text: 'Home', link: '/' },
+          {
+            text: 'Getting Started',
+            items: [
+              { text: 'Installation', link: '/getting-started/installation' },
+              { text: 'First Setup', link: '/getting-started/first-setup' }
+            ]
+          },
+          {
+            text: 'User Guide',
+            items: [
+              { text: 'Managing Passwords', link: '/user-guide/managing-passwords' },
+              { text: 'Password Generator', link: '/user-guide/password-generator' },
+              { text: 'Personal Notes', link: '/user-guide/personal-notes' }
+            ]
+          },
+          { text: 'Security', link: '/security' },
+          {
+            text: 'Developer Guide',
+            items: [
+              { text: 'Architecture', link: '/developer-guide/architecture' },
+              { text: 'Database', link: '/developer-guide/database' },
+              { text: 'Contributing', link: '/developer-guide/contributing' }
+            ]
+          },
+          { text: 'FAQ', link: '/faq' }
         ]
-      },
-      {
-        text: 'User Guide',
-        items: [
-          { text: 'Managing Passwords', link: '/user-guide/managing-passwords' },
-          { text: 'Password Generator', link: '/user-guide/password-generator' },
-          { text: 'Personal Notes', link: '/user-guide/personal-notes' }
-        ]
-      },
-      { text: 'Security', link: '/security' },
-      {
-        text: 'Developer Guide',
-        items: [
-          { text: 'Architecture', link: '/developer-guide/architecture' },
-          { text: 'Database', link: '/developer-guide/database' },
-          { text: 'Contributing', link: '/developer-guide/contributing' }
-        ]
-      },
-      { text: 'FAQ', link: '/faq' }
+      }
     ],
     socialLinks: [
       { icon: 'github', link: `https://github.com/${repo}` }
