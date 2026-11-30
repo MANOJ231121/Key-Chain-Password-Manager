@@ -177,12 +177,13 @@ Master passwords must be 12–128 characters. Note titles are required (max 120 
 Installed copies use `electron-updater` with the GitHub Releases provider configured in `package.json` (`build.publish`). To publish a new version:
 
 1. Increase `version` in `package.json` (and commit the matching `package-lock.json`).
-2. Build the installer with `npm run dist:win`.
-3. Confirm `release\latest.yml`, `release\Key-Chain-Setup-<version>.exe`, and the `.exe.blockmap` file were generated.
-4. Create a GitHub Release with tag `v<version>` and upload **all three** files. `latest.yml` and the blockmap are required for delta/full update checks.
-5. Alternatively, with a GitHub token configured, `npm run release:win` builds and publishes the release assets directly.
+2. Commit the changes, push `main`, and push an annotated tag named `v<version>`.
+3. Build the installer with `npm run dist:win`.
+4. Confirm `release\latest.yml`, `release\Key-Chain-Setup-<version>.exe`, and the `.exe.blockmap` file were generated.
+5. Create a **new** GitHub Release with tag `v<version>` and upload **all three** files. `latest.yml` and the blockmap are required for update checks. Do not edit an older release: keep the new release published, set as latest, and not marked as a pre-release.
+6. Alternatively, with a GitHub token configured, `npm run release:win` builds and publishes the release assets directly.
 
-Development runs (`npm run dev` / `npm start`) never check for updates. A downloaded update is installed when Key-Chain quits, or immediately via **Settings → Updates → Install now**. The vault database at `%APPDATA%\key-chain\key-chain.db` stays in place during an update.
+Installed copies from v0.2.0 onward do not need to be reinstalled manually for later version releases. They detect the published release, download it in the background, and install it when Key-Chain quits or when you choose **Settings → Updates → Install now**. The only manual upgrade required is from v0.1.0 to v0.2.0, because v0.1.0 was built before the updater existed. Development runs (`npm run dev` / `npm start`) never check for updates. The vault database at `%APPDATA%\key-chain\key-chain.db` stays in place during an update.
 
 ## Verification performed (2026-11-29)
 
