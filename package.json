@@ -15,6 +15,9 @@
     "test": "npm --prefix backend test",
     "build:ui": "npm --prefix frontend run build",
     "build:icon": "python scripts/make_icon.py",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
     "dir:win": "npm run build:ui && electron-builder --win --dir",
     "dist:win": "npm run build:ui && electron-builder --win",
     "release:win": "npm run build:ui && electron-builder --win --publish always"
@@ -24,7 +27,8 @@
   },
   "devDependencies": {
     "electron": "^45.5.0",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "vitepress": "^1.6.4"
   },
   "build": {
     "appId": "com.keychain.desktop",

@@ -44,6 +44,8 @@ You can now start managing your passwords.
 
 Installed versions of Key-Chain check GitHub Releases when the app starts and every 30 minutes while it is open.
 
+You only need to install the desktop app once. After version 0.2.0, future version releases are downloaded and installed by the app itself, so you do not need to download or run another installer manually. If you are still using version 0.1.0, install version 0.2.0 once; older builds were created before automatic updates were added.
+
 When a newer version is available:
 
 1. The update downloads in the background.
