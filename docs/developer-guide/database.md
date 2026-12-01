@@ -105,7 +105,7 @@ Copy-Item "$env:APPDATA\key-chain\key-chain.db" "C:\Backups\key-chain.db"
 
 Keep the backup and master password in separate trusted locations. A database copy without the master password cannot be unlocked.
 
-<ScreenshotFrame caption="The Settings drawer shows database status in the running app." hint="docs/public/screenshots/settings-database.png" />
+<ScreenshotFrame caption="The Settings drawer shows database status in the running app." src="/screenshots/settings-security2.png" />
 
 ## Tests
 

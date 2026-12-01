@@ -6,7 +6,7 @@ This guide explains what happens the first time you open Key-Chain and how to co
 
 Launch Key-Chain from the desktop shortcut or Start menu. A small window appears with the Key-Chain logo, the `KEY-CHAIN` label, and a master password field.
 
-<ScreenshotFrame caption="First launch shows the compact login window." hint="docs/public/screenshots/login-window.png" />
+<ScreenshotFrame caption="First launch shows the compact login window." src="/screenshots/first-setup-unlock.png" />
 
 ## 2. Create your master password
 
@@ -19,8 +19,6 @@ On a new installation, choose **Create vault** and enter a master password twice
 ::: danger No password recovery
 Your master password is never sent anywhere and is not stored in the vault. If you forget it, the vault cannot be unlocked. The forgot-password feature is not implemented yet.
 :::
-
-<ScreenshotFrame caption="Creating the master password." hint="docs/public/screenshots/first-setup-create-password.png" />
 
 ## 3. Unlock the vault
 

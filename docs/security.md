@@ -45,7 +45,7 @@ Each encrypted field uses additional authenticated data such as `key-chain:crede
 - All privileged operations pass through a named preload IPC whitelist.
 - Clipboard writes happen in the Electron main process.
 
-<ScreenshotFrame caption="Settings shows vault status, auto-lock, theme, and update controls." hint="docs/public/screenshots/settings-security.png" />
+<ScreenshotFrame caption="Settings shows vault status, auto-lock, theme, and update controls." src="/screenshots/settings-security1.png" />
 
 ## Local API protections
 
