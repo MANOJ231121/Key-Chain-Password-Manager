@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Eye, EyeOff, KeyRound, Save, Sparkles, X } from 'lucide-react';
 import BrandIcon from './BrandIcon';
 import PasswordGenerator from './PasswordGenerator';
+import PasswordStrength from './PasswordStrength';
 import { useVault } from '../context/VaultContext';
 
 const EMPTY = { website: '', username: '', password: '', notes: '' };
@@ -85,27 +86,30 @@ export default function CredentialForm({ editing, onDone }) {
           />
         </Field>
 
-        <Field label="Password">
-          <div className="relative">
-            <input
-              className="kc-input has-trailing-button"
-              type={showPassword ? 'text' : 'password'}
-              value={form.password}
-              onChange={(event) => update('password', event.target.value)}
-              placeholder="Enter or generate a password"
-              autoComplete="off"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              title={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 rounded-lg text-[var(--muted)] transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
-            >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-        </Field>
+        <div>
+          <Field label="Password">
+            <div className="relative">
+              <input
+                className="kc-input has-trailing-button"
+                type={showPassword ? 'text' : 'password'}
+                value={form.password}
+                onChange={(event) => update('password', event.target.value)}
+                placeholder="Enter or generate a password"
+                autoComplete="off"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 rounded-lg text-[var(--muted)] transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+          </Field>
+          <PasswordStrength password={form.password} />
+        </div>
 
         <Field label="Quick notes" optional>
           <textarea
