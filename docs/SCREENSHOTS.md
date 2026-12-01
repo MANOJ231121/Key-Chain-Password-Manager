@@ -11,13 +11,13 @@ This page is an internal checklist for documentation images. It is linked from [
 Before:
 
 ```md
-<ScreenshotFrame caption="The login window." hint="docs/public/screenshots/login-window.png" />
+<ScreenshotFrame caption="The login window." hint="docs/public/screenshots/first-setup-unlock.png" />
 ```
 
 After:
 
 ```md
-<ScreenshotFrame src="/screenshots/login-window.png" caption="The login window." />
+<ScreenshotFrame src="/screenshots/first-setup-unlock.png" caption="The login window." />
 ```
 
 Images in `docs/public/` are copied as-is into the built site. The URL always starts with `/screenshots/`.
@@ -31,25 +31,22 @@ Images in `docs/public/` are copied as-is into the built site. The URL always st
 - Keep file names lowercase with hyphens.
 - Use light mode for general pages and dark mode only when demonstrating theming.
 
-## Planned screenshots
+## Current screenshots
+
+All placeholders in the published pages are filled with these files:
 
 | File | Used on | Shows |
 | --- | --- | --- |
-| `installation-download.png` | Installation | GitHub Releases download page |
+| `latest_release.png` | Installation, Home | Latest GitHub release |
 | `installation-wizard.png` | Installation | NSIS setup wizard |
-| `login-window.png` | Installation, First Setup | Compact login window |
-| `first-setup-create-password.png` | First Setup | Master password creation |
-| `first-setup-unlock.png` | First Setup | Unlock form |
-| `settings-panel.png` | First Setup | Settings drawer |
-| `dashboard-passwords.png` | First Setup, Managing Passwords | Password dashboard |
-| `credential-form.png` | Managing Passwords | Credential entry form |
-| `credential-actions.png` | Managing Passwords | Copy/reveal/delete actions |
-| `password-generator.png` | Password Generator | Generator options |
-| `password-generator-result.png` | Password Generator | Generated password actions |
+| `first-setup-unlock.png` | Installation, First Setup | Compact login and unlock window |
+| `password-dashboard.png` | First Setup, Managing Passwords | Password dashboard |
+| `password-generator.png` | Managing Passwords, Password Generator | Generator options |
+| `password-generator-result.png` | Managing Passwords, Password Generator | Generated password actions |
 | `secure-notes.png` | Personal Notes | Secure notes view |
 | `secure-notes-actions.png` | Personal Notes | Note search and copy actions |
-| `settings-security.png` | Security | Security-related settings |
-| `settings-database.png` | Database | Database status in Settings |
+| `settings-security1.png` | First Setup, Security | Theme, auto-lock, and update controls |
+| `settings-security2.png` | Database | Database status in Settings |
 
 ## Optional future images
 

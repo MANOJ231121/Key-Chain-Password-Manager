@@ -37,7 +37,7 @@ The current installer is unsigned. Windows SmartScreen may show a warning the fi
 
 After installation, Key-Chain opens a small login window. On a fresh machine you will be asked to create a master password. See [First Setup](/getting-started/first-setup) for the complete flow.
 
-<ScreenshotFrame caption="The compact Key-Chain login window." hint="docs/public/screenshots/login-window.png" />
+<ScreenshotFrame caption="The compact Key-Chain login window." src="/screenshots/first-setup-unlock.png" />
 
 ## Automatic updates
 

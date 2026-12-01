@@ -97,3 +97,77 @@
     max-width: 200px;
   }
 }
+
+/* Navbar */
+.VPNavBar .VPNavBarTitle a.title img.VPImage.logo {
+  width: auto !important;
+  height: 34px !important;
+  transition: transform 0.3s ease;
+}
+
+.VPNavBar .VPNavBarTitle a.title:hover img.VPImage.logo {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.VPNavBarMenu.menu .VPNavBarMenuGroup.VPFlyout > .button,
+.VPNavBarMenu.menu .VPNavBarMenuLink.VPLink {
+  border-radius: 10px !important;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.VPNavBarMenu.menu .VPNavBarMenuGroup.VPFlyout > .button:hover,
+.VPNavBarMenu.menu .VPNavBarMenuGroup.VPFlyout > .button[aria-expanded='true'],
+.VPNavBarMenu.menu .VPNavBarMenuLink.VPLink:hover {
+  background: var(--vp-c-brand-soft) !important;
+  color: var(--vp-c-brand-1) !important;
+}
+
+.VPNavBarMenu.menu .VPNavBarMenuGroup.VPFlyout > .button .vpi-chevron-down {
+  margin-left: 0.35rem;
+  font-size: 11px;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.VPNavBarMenu.menu .VPNavBarMenuGroup.VPFlyout > .button[aria-expanded='true'] .vpi-chevron-down {
+  transform: rotate(180deg) !important;
+}
+
+.VPNavBarMenuGroup .VPMenu {
+  min-width: 220px;
+  padding: 0.45rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.16);
+  animation: nav-menu-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .VPNavBarMenuGroup .VPMenu {
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+}
+
+.VPNavBarMenuGroup .VPMenuLink a {
+  border-radius: 8px !important;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.VPNavBarMenuGroup .VPMenuLink a:hover {
+  background: var(--vp-c-brand-soft) !important;
+  color: var(--vp-c-brand-1) !important;
+  transform: translateX(3px);
+}
+
+@keyframes nav-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
