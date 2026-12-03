@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Check, Database, Download, Lock, LogOut, Moon, RefreshCw, Sun, X } from 'lucide-react';
+import { AlertTriangle, Check, Database, Download, KeyRound, Lock, LogOut, Moon, RefreshCw, Sun, X } from 'lucide-react';
+import RecoveryKeySetup from './RecoveryKeySetup';
 import { useVault } from '../context/VaultContext';
 
 export default function SettingsPanel({ onClose }) {
@@ -14,6 +15,9 @@ export default function SettingsPanel({ onClose }) {
     update,
     checkForUpdates,
     installUpdate,
+    status,
+    regenerateRecoveryKey,
+    acknowledgeRecoveryKey,
     showNotice,
   } = useVault();
 
@@ -24,6 +28,9 @@ export default function SettingsPanel({ onClose }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [updateBusy, setUpdateBusy] = useState(false);
+  const [recoveryKey, setRecoveryKey] = useState('');
+  const [recoveryBusy, setRecoveryBusy] = useState(false);
+  const [recoveryError, setRecoveryError] = useState('');
 
   useEffect(() => {
     refreshHealth().catch(() => {});
@@ -58,6 +65,26 @@ export default function SettingsPanel({ onClose }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function handleRegenerateRecovery() {
+    setRecoveryError('');
+    setRecoveryBusy(true);
+    try {
+      const result = await regenerateRecoveryKey();
+      setRecoveryKey(result.recoveryKey);
+      showNotice('New recovery key generated. Save it before confirming.');
+    } catch (error) {
+      setRecoveryError(error.message);
+    } finally {
+      setRecoveryBusy(false);
+    }
+  }
+
+  async function handleAcknowledgeRecovery() {
+    await acknowledgeRecoveryKey();
+    setRecoveryKey('');
+    showNotice('Recovery key saved and confirmed.');
   }
 
   async function handleLock() {
@@ -196,11 +223,67 @@ export default function SettingsPanel({ onClose }) {
           </section>
 
           <section className="border-t border-[var(--border)] pt-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                Recovery key
+              </h3>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  status.recoveryAcknowledged
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'bg-[var(--danger-soft)] text-[var(--danger)]'
+                }`}
+              >
+                {status.recoveryAcknowledged ? 'Saved' : 'Setup required'}
+              </span>
+            </div>
+
+            <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">
+              Your recovery key can restore access if you forget your master password. Regenerating
+              invalidates the previous key and does not change your vault data.
+            </p>
+
+            {recoveryError && (
+              <p className="mt-2 rounded-lg border border-[var(--danger)]/35 bg-[var(--danger-soft)] px-3 py-2 text-[11px] text-[var(--danger)]">
+                {recoveryError}
+              </p>
+            )}
+
+            {recoveryKey ? (
+              <div className="mt-3">
+                <RecoveryKeySetup
+                  recoveryKey={recoveryKey}
+                  title="Save your new recovery key"
+                  description="Download the new PDF and confirm you stored it securely. The previous key will no longer work."
+                  continueLabel="Confirm recovery key"
+                  busy={recoveryBusy}
+                  onContinue={handleAcknowledgeRecovery}
+                />
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleRegenerateRecovery}
+                disabled={recoveryBusy}
+                className="kc-btn-secondary mt-3 w-full"
+              >
+                {recoveryBusy ? 'Generating...' : 'Regenerate recovery key'}
+                <KeyRound size={14} />
+              </button>
+            )}
+
+            <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-relaxed text-[var(--faint)]">
+              <AlertTriangle size={12} className="mt-0.5 shrink-0" />
+              Treat this key like the master password. Anyone who has it can access your vault.
+            </p>
+          </section>
+
+          <section className="border-t border-[var(--border)] pt-5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
               Change master password
             </h3>
             <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">
-              Your credentials and notes stay encrypted. A forgotten master password cannot be recovered.
+              Your credentials and notes stay encrypted. Your saved recovery key remains valid.
             </p>
             <div className="mt-3 space-y-3">
               <input
