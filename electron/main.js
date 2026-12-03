@@ -572,7 +572,8 @@ function setupIpc() {
   });
   handle('update:install', () => installUpdate());
   handle('window:unlocked', () => {
-    showDashboard();
+    // Let the IPC reply reach the renderer before its window is replaced.
+    setImmediate(() => showDashboard());
     return true;
   });
 

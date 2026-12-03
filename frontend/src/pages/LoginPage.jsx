@@ -3,6 +3,7 @@ import { ArrowLeft, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react';
 import Logo from '../components/Logo';
 import RecoveryKeySetup from '../components/RecoveryKeySetup';
 import RecoveryUnlockForm from '../components/RecoveryUnlockForm';
+import TermsAcceptance from '../components/TermsAcceptance';
 import { useVault } from '../context/VaultContext';
 
 export default function LoginPage() {
@@ -17,6 +18,8 @@ export default function LoginPage() {
   const [setupBusy, setSetupBusy] = useState(false);
   const [error, setError] = useState('');
   const [recoveryKey, setRecoveryKey] = useState('');
+  const [showTerms, setShowTerms] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -31,11 +34,15 @@ export default function LoginPage() {
       return;
     }
 
+    // A new vault must not be created until the terms are accepted.
+    if (isSetup) {
+      setShowTerms(true);
+      return;
+    }
+
     setBusy(true);
     try {
-      const result = isSetup
-        ? await setup(masterPassword)
-        : await unlock(masterPassword);
+      const result = await unlock(masterPassword);
 
       if (result.recoveryKey) {
         setRecoveryKey(result.recoveryKey);
@@ -47,11 +54,32 @@ export default function LoginPage() {
     }
   }
 
+  async function createVault() {
+    setBusy(true);
+    setError('');
+    try {
+      const result = await setup(masterPassword);
+      setTermsAccepted(true);
+      if (result.recoveryKey) {
+        setRecoveryKey(result.recoveryKey);
+      }
+    } catch (err) {
+      // Return to the form so the password can be corrected.
+      setShowTerms(false);
+      setTermsAccepted(false);
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleAcknowledge() {
     setSetupBusy(true);
     try {
       await acknowledgeRecoveryKey({ openDashboard: true });
       setRecoveryKey('');
+      setShowTerms(false);
+      setTermsAccepted(false);
     } finally {
       setSetupBusy(false);
     }
@@ -65,6 +93,14 @@ export default function LoginPage() {
           setError('');
           setView('password');
         }}
+      />
+    );
+  } else if (showTerms && !termsAccepted) {
+    content = (
+      <TermsAcceptance
+        busy={busy}
+        error={error}
+        onAccept={createVault}
       />
     );
   } else if (recoveryKey && status.recoverySetupRequired) {
@@ -149,8 +185,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center px-7 py-7">
-      <div className="w-full max-w-[440px]">
+    <div className="flex h-full overflow-y-auto px-7 py-7">
+      <div className="m-auto w-full max-w-[440px]">
         <div className="flex flex-col items-center text-center">
           <Logo size={56} showName={false} />
           <h1 className="mt-3 text-xl font-bold tracking-[0.22em]">KEY-CHAIN</h1>
