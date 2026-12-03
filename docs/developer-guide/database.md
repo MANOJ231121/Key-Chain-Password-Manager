@@ -32,6 +32,20 @@ Stores the wrapped data key and KDF parameters.
 
 The master password is never stored here.
 
+### `vault_recovery`
+
+Stores the second independent wrap of the same data key. The table is created with `CREATE TABLE IF NOT EXISTS`, so existing databases gain it on the next start without a destructive migration.
+
+| Column group | Contents |
+| --- | --- |
+| Identity | `id`, `version` |
+| KDF | `key_algorithm`, `salt` |
+| Wrapped key | `wrapped_algorithm`, `wrapped_iv`, `wrapped_ciphertext`, `wrapped_auth_tag` |
+| Setup state | `acknowledged` |
+| Timestamps | `created_at`, `updated_at` |
+
+The plaintext recovery key is never stored. Legacy vaults without a row here generate one after a successful authenticated unlock.
+
 ### `credentials`
 
 Stores readable display fields and encrypted sensitive fields.
@@ -91,9 +105,11 @@ key-chain:note:v1:<id>:content
 
 This prevents ciphertext from one field or record being copied into another without detection. Decryption failures fail closed with `500 DECRYPTION_FAILED`.
 
-## Master password changes
+## Master password and recovery changes
 
 Changing the master password does not re-encrypt every credential or note. Key-Chain unwraps the existing data key with the old derived key, wraps the same data key with the new derived key, and invalidates old sessions. Existing encrypted records remain decryptable.
+
+Recovery follows the same model: the recovery key wraps the same data key. A successful recovery resets the master password wrapper and invalidates old sessions while leaving credentials and notes untouched. Regenerating a recovery key replaces only the recovery wrapper.
 
 ## Backup and recovery
 
@@ -103,7 +119,7 @@ Copy `key-chain.db` while Key-Chain is closed:
 Copy-Item "$env:APPDATA\key-chain\key-chain.db" "C:\Backups\key-chain.db"
 ```
 
-Keep the backup and master password in separate trusted locations. A database copy without the master password cannot be unlocked.
+Keep the backup, master password, and recovery PDF in separate trusted locations. A database copy alone cannot be unlocked.
 
 <ScreenshotFrame caption="The Settings drawer shows database status in the running app." src="/screenshots/settings-security2.png" />
 

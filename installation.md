@@ -36,7 +36,7 @@ Follow the instructions below to install and run Key-Chain.
 
 Once installed, open Key-Chain and follow the initial setup instructions.
 
-On first launch, create your master password. Remember it — there is no recovery option.
+On first launch, create your master password, then save the generated recovery PDF and confirm the mandatory Secure Your Vault step. The recovery key is the only way to reset a forgotten master password.
 
 You can now start managing your passwords.
 

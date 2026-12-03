@@ -22,7 +22,7 @@ An update installs when the app closes, or immediately when you choose **Setting
 
 ## Can I recover my master password?
 
-No. The master password is never stored or sent anywhere, so it cannot be recovered. The forgot-password feature is deferred. Keep a safe copy of your master password and a backup of the vault file.
+Not from the app alone. Every vault has a locally generated recovery key. Choose **Forgot Master Password?** on the login screen, enter that key, and set a new master password. Vault data is preserved. If you have lost both the master password and the recovery key, the vault cannot be recovered. There is no email or cloud reset.
 
 ## What happens if I enter the wrong master password?
 
@@ -34,7 +34,7 @@ Yes. Open **Settings → Security** and use the master password change form. Exi
 
 ## Is the vault encrypted?
 
-Yes. Usernames, passwords, credential notes, secure note titles, and secure note contents are encrypted with AES-256-GCM. The data key is wrapped by a key derived from your master password with Argon2id. Website names and domains remain readable for search and display.
+Yes. Usernames, passwords, credential notes, secure note titles, and secure note contents are encrypted with AES-256-GCM. The data key is wrapped independently by an Argon2id-derived master key and an HKDF-derived recovery key. Website names and domains remain readable for search and display.
 
 ## Why are website names readable?
 

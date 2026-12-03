@@ -83,6 +83,9 @@ The renderer talks only through the preload whitelist; the backend session token
 - Password generator with selectable character sets and an “Use” action.
 - Settings drawer: auto-lock duration, dark/light theme, database status, app version, and update status.
 - Automatic updates from GitHub Releases in installed builds: background download, progress, install-on-quit, and a manual “Install now” action.
+- Mandatory **Secure Your Vault** step after first setup with a locally generated 256-bit recovery key, PDF export, and confirmation gate.
+- **Forgot Master Password?** flow that uses the recovery key to set a new master password without creating a new vault or changing encrypted records.
+- Settings recovery section with status, PDF export, and key regeneration that invalidates the previous key.
 - Master password change: credentials and notes remain decryptable, and old sessions are invalidated.
 
 ## Security model
@@ -95,16 +98,22 @@ Argon2id (64 MiB, 3 passes, 1 lane, 32-byte output)  →  key encryption key (KE
         │
         ▼
 AES-256-GCM(KEK, fresh IV, purpose AAD)  →  wrapped 32-byte data key in vault_config
+        ▲
+        │
+recovery key + random 16-byte salt
+        │
+        ▼
+HKDF-SHA256 → KEK → AES-256-GCM wrap in vault_recovery
         │
         ▼
 data key held only in the backend's in-process session, addressed by a random bearer token
 ```
 
-- The master password, KEK, and unwrapped data key are never written to the SQLite file or returned by an API.
-- `vault_config` stores only KDF parameters, salt, wrapped key, IV, auth tag, version, and timestamps.
+- The master password, recovery key, KEKs, and unwrapped data key are never written to the SQLite file or returned by an API.
+- `vault_config` and `vault_recovery` store only KDF parameters, salts, wrapped keys, IVs, auth tags, version, and setup state.
 - AES-GCM tags are verified on unwrap; wrong passwords fail with `401 INVALID_MASTER_PASSWORD`.
 - Session tokens and keys disappear on restart or lock.
-- Failed unlocks are limited to 5 per 30 seconds; unrelated HTTP origins are rejected with 403.
+- Failed unlocks and recovery attempts are each limited to 5 per 30 seconds; unrelated HTTP origins are rejected with 403.
 - Electron uses `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`. The renderer has no direct Node access and never receives the backend session token; all privileged calls go through a named IPC whitelist. Clipboard writes happen in the main process.
 - The packaged backend runs under the bundled standard Node runtime because Electron's embedded Node does not implement `crypto.argon2`.
 - The updater is the only intentional outbound network feature, and it runs in installed builds only. It reads GitHub Releases metadata and downloads installer files; vault data is never uploaded. Update state crosses the preload whitelist as plain status, never as updater internals or filesystem access.

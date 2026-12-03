@@ -1,4 +1,5 @@
 const { AppError } = require('./errors');
+const { normalizeRecoveryKey } = require('../security/recovery-key');
 
 const MIN_MASTER_PASSWORD_LENGTH = 12;
 const MAX_MASTER_PASSWORD_LENGTH = 128;
@@ -20,6 +21,20 @@ function validateMasterPassword(value) {
     );
   }
 
+  return value;
+}
+
+/**
+ * Recovery keys are high-entropy input, not passwords. Validate the complete
+ * 256-bit format locally before any cryptographic work is attempted.
+ */
+function validateRecoveryKey(value) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 160) {
+    throw new AppError(400, 'INVALID_RECOVERY_KEY', 'Enter your recovery key.');
+  }
+
+  const bytes = normalizeRecoveryKey(value);
+  bytes.fill(0);
   return value;
 }
 
@@ -86,6 +101,7 @@ function validateNoteInput(body) {
 
 module.exports = {
   validateMasterPassword,
+  validateRecoveryKey,
   validateCredentialInput,
   validateNoteInput,
   MIN_MASTER_PASSWORD_LENGTH,

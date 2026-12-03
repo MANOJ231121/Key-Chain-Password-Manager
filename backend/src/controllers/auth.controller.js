@@ -1,10 +1,13 @@
-const { validateMasterPassword } = require('../utils/validation');
+const { validateMasterPassword, validateRecoveryKey } = require('../utils/validation');
 const { extractBearerToken } = require('../utils/token');
 const loginGuard = require('../security/login-guard');
 const {
   setupVault,
   unlockVault,
   changeMasterPassword,
+  recoverVault,
+  createOrReplaceRecoveryKey,
+  acknowledgeRecoveryKey,
   lockVault,
   getAuthStatus,
 } = require('../services/vault.service');
@@ -13,10 +16,16 @@ async function setup(req, res) {
   const { masterPassword } = req.body || {};
   validateMasterPassword(masterPassword);
 
-  const token = await setupVault(masterPassword);
+  const { token, recoveryKey } = await setupVault(masterPassword);
 
-  // Only a session token is returned - never the master password or any key.
-  res.status(201).json({ status: 'unlocked', token });
+  // The recovery key is shown once. No master password, DEK or stored secret
+  // is returned, and the session token is never written to disk.
+  res.status(201).json({
+    status: 'unlocked',
+    token,
+    recoveryKey,
+    recoveryAcknowledged: false,
+  });
 }
 
 async function unlock(req, res) {
@@ -26,12 +35,35 @@ async function unlock(req, res) {
     const { masterPassword } = req.body || {};
     validateMasterPassword(masterPassword);
 
-    const token = await unlockVault(masterPassword);
+    const { token, recoveryKey, recoveryAcknowledged } = await unlockVault(masterPassword);
     loginGuard.reset();
+
+    res.status(200).json({
+      status: 'unlocked',
+      token,
+      recoveryAcknowledged,
+      ...(recoveryKey ? { recoveryKey } : {}),
+    });
+  } catch (error) {
+    loginGuard.recordFailure();
+    throw error;
+  }
+}
+
+async function recover(req, res) {
+  loginGuard.assertAllowed('recovery');
+
+  try {
+    const { recoveryKey, newMasterPassword } = req.body || {};
+    validateRecoveryKey(recoveryKey);
+    validateMasterPassword(newMasterPassword);
+
+    const token = await recoverVault(recoveryKey, newMasterPassword);
+    loginGuard.reset('recovery');
 
     res.status(200).json({ status: 'unlocked', token });
   } catch (error) {
-    loginGuard.recordFailure();
+    loginGuard.recordFailure('recovery');
     throw error;
   }
 }
@@ -42,6 +74,16 @@ async function changePassword(req, res) {
 
   const token = await changeMasterPassword(currentPassword, newMasterPassword, req.token);
   res.status(200).json({ status: 'unlocked', token });
+}
+
+async function regenerateRecovery(req, res) {
+  const recoveryKey = await createOrReplaceRecoveryKey(req.token);
+  res.status(200).json({ recoveryKey });
+}
+
+async function acknowledgeRecovery(req, res) {
+  const state = await acknowledgeRecoveryKey(req.token);
+  res.status(200).json(state);
 }
 
 async function lock(req, res) {
@@ -57,6 +99,9 @@ async function status(req, res) {
 module.exports = {
   setup,
   unlock,
+  recover,
+  regenerateRecovery,
+  acknowledgeRecovery,
   changePassword,
   lock,
   status,

@@ -6,7 +6,13 @@ const config = require('./env');
 let database = null;
 let connectionPromise = null;
 
-const TABLES = Object.freeze(['vault_config', 'credentials', 'notes', 'app_settings']);
+const TABLES = Object.freeze([
+  'vault_config',
+  'vault_recovery',
+  'credentials',
+  'notes',
+  'app_settings',
+]);
 
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS vault_config (
@@ -22,6 +28,22 @@ const SCHEMA = `
     wrapped_iv TEXT NOT NULL,
     wrapped_ciphertext TEXT NOT NULL,
     wrapped_auth_tag TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  -- Recovery wraps the same DEK as vault_config with an independent key.
+  -- A new table keeps existing vaults valid without altering their schema.
+  CREATE TABLE IF NOT EXISTS vault_recovery (
+    id TEXT PRIMARY KEY,
+    version INTEGER NOT NULL,
+    key_algorithm TEXT NOT NULL,
+    salt TEXT NOT NULL,
+    wrapped_algorithm TEXT NOT NULL,
+    wrapped_iv TEXT NOT NULL,
+    wrapped_ciphertext TEXT NOT NULL,
+    wrapped_auth_tag TEXT NOT NULL,
+    acknowledged INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
@@ -119,7 +141,9 @@ async function disconnectDatabase() {
 /** Remove all application rows while keeping the schema. Used by tests. */
 async function resetDatabase() {
   const db = await getDb();
-  db.exec('DELETE FROM vault_config; DELETE FROM credentials; DELETE FROM notes; DELETE FROM app_settings;');
+  db.exec(
+    'DELETE FROM vault_config; DELETE FROM vault_recovery; DELETE FROM credentials; DELETE FROM notes; DELETE FROM app_settings;',
+  );
 }
 
 /** Small, human-readable view of the SQLite connection state. */
