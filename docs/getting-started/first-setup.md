@@ -16,6 +16,8 @@ On a new installation, choose **Create vault** and enter a master password twice
 - Use a long, unique password you do not use anywhere else.
 - A passphrase made of several random words is a good choice.
 
+After you choose **Create vault**, review and accept the **Terms & Conditions**. The vault is not created until you accept them.
+
 ::: warning Store the recovery key
 Your master password is never sent anywhere and is not stored in the vault. A randomly generated recovery key is created with the vault and shown once. Keep it safe; it is the only way to reset a forgotten master password.
 :::
