@@ -1,0 +1,3 @@
+release/** linguist-generated
+frontend/dist/** linguist-generated
+docs/.vitepress/dist/** linguist-generated
