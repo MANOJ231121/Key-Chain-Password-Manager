@@ -1,5 +1,5 @@
 <script setup>
-const downloadUrl = 'https://github.com/MANOJ231121/Key-Chain-Password-Manager/releases/download/v0.2.0/Key-Chain-Setup-0.2.0.exe'
+const downloadUrl = 'https://github.com/MANOJ231121/Key-Chain-Password-Manager/releases/download/v0.3.1/Key-Chain-Setup-0.3.1.exe'
 const releaseUrl = 'https://github.com/MANOJ231121/Key-Chain-Password-Manager/releases/latest'
 
 const features = [
@@ -59,7 +59,7 @@ const features = [
                 Download for Windows
               </h2>
             </div>
-            <span class="version-badge">v0.2.0</span>
+            <span class="version-badge">v0.3.1</span>
           </div>
 
           <p class="download-card__text">
