@@ -17,6 +17,9 @@ export default function App() {
     );
   } else if (requestedView === 'login') {
     content = <LoginPage />;
+  } else if (status.recoverySetupRequired) {
+    // Recovery confirmation is mandatory before vault data can be shown.
+    content = <LoginPage />;
   } else if (requestedView === 'dashboard') {
     content = <DashboardPage />;
   } else {

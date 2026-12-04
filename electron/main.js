@@ -3,6 +3,7 @@ const { autoUpdater } = require('electron-updater');
 const { spawn } = require('node:child_process');
 const http = require('node:http');
 const path = require('node:path');
+const { exportRecoveryPdf, RECOVERY_KEY_PATTERN } = require('./recovery-pdf');
 
 const PORT = Number(process.env.KEYCHAIN_PORT || 3001);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
@@ -388,6 +389,25 @@ async function loadAutoLockSetting() {
   }
 }
 
+/** Narrow validation at the IPC boundary; the backend validates again. */
+function assertRecoveryKeyInput(value) {
+  if (typeof value !== 'string' || !RECOVERY_KEY_PATTERN.test(value)) {
+    const error = new Error('Enter the complete recovery key.');
+    error.code = 'INVALID_RECOVERY_KEY';
+    throw error;
+  }
+  return value;
+}
+
+function assertMasterPasswordInput(value) {
+  if (typeof value !== 'string' || value.length < 12 || value.length > 128) {
+    const error = new Error('Master password must be between 12 and 128 characters.');
+    error.code = 'INVALID_MASTER_PASSWORD';
+    throw error;
+  }
+  return value;
+}
+
 function setupIpc() {
   handle('auth:status', async () => {
     const status = await api('/auth/status', { auth: Boolean(sessionToken) });
@@ -403,8 +423,13 @@ function setupIpc() {
     });
     sessionToken = result.token;
     await loadAutoLockSetting();
-    // Deliberately do not send the token to the renderer.
-    return { status: result.status };
+    // Deliberately do not send the token to the renderer. The recovery key is
+    // one-time display material and is never kept in main-process memory.
+    return {
+      status: result.status,
+      recoveryKey: result.recoveryKey,
+      recoveryAcknowledged: result.recoveryAcknowledged,
+    };
   });
 
   handle('auth:unlock', async (payload) => {
@@ -415,7 +440,39 @@ function setupIpc() {
     });
     sessionToken = result.token;
     await loadAutoLockSetting();
+    return {
+      status: result.status,
+      recoveryKey: result.recoveryKey,
+      recoveryAcknowledged: result.recoveryAcknowledged,
+    };
+  });
+
+  handle('auth:recover', async (payload) => {
+    const result = await api('/auth/recover', {
+      method: 'POST',
+      body: {
+        recoveryKey: assertRecoveryKeyInput(payload.recoveryKey),
+        newMasterPassword: assertMasterPasswordInput(payload.newMasterPassword),
+      },
+      auth: false,
+    });
+    sessionToken = result.token;
+    await loadAutoLockSetting();
     return { status: result.status };
+  });
+
+  handle('auth:recovery-regenerate', async () => {
+    const result = await api('/auth/recovery/regenerate', { method: 'POST' });
+    return { recoveryKey: result.recoveryKey };
+  });
+
+  handle('auth:recovery-acknowledge', async () => {
+    return api('/auth/recovery/acknowledge', { method: 'POST' });
+  });
+
+  handle('recovery:export-pdf', async (payload) => {
+    const recoveryKey = assertRecoveryKeyInput(payload.recoveryKey);
+    return exportRecoveryPdf(recoveryKey, BrowserWindow.getFocusedWindow());
   });
 
   handle('auth:change-password', async (payload) => {
@@ -515,7 +572,8 @@ function setupIpc() {
   });
   handle('update:install', () => installUpdate());
   handle('window:unlocked', () => {
-    showDashboard();
+    // Let the IPC reply reach the renderer before its window is replaced.
+    setImmediate(() => showDashboard());
     return true;
   });
 
@@ -582,7 +640,7 @@ function showLoginWindow() {
   }
 
   loginWindow = new BrowserWindow(
-    windowOptions(420, 520, {
+    windowOptions(500, 720, {
       resizable: false,
       maximizable: false,
       minimizable: true,

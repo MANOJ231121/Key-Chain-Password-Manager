@@ -25,7 +25,14 @@ async function call(channel, payload) {
 }
 
 export function VaultProvider({ children }) {
-  const [status, setStatus] = useState({ configured: null, unlocked: false, loading: true });
+  const [status, setStatus] = useState({
+    configured: null,
+    unlocked: false,
+    recoveryConfigured: false,
+    recoveryAcknowledged: false,
+    recoverySetupRequired: false,
+    loading: true,
+  });
   const [credentials, setCredentials] = useState([]);
   const [notes, setNotes] = useState([]);
   const [settings, setSettings] = useState({ autoLockMinutes: 5, theme: 'light' });
@@ -50,7 +57,14 @@ export function VaultProvider({ children }) {
 
   const refreshStatus = useCallback(async () => {
     const next = await call('auth:status');
-    setStatus({ configured: next.configured, unlocked: next.unlocked, loading: false });
+    setStatus({
+      configured: next.configured,
+      unlocked: next.unlocked,
+      recoveryConfigured: Boolean(next.recoveryConfigured),
+      recoveryAcknowledged: Boolean(next.recoveryAcknowledged),
+      recoverySetupRequired: Boolean(next.recoverySetupRequired),
+      loading: false,
+    });
     if (!next.unlocked) {
       setCredentials([]);
       setNotes([]);
@@ -135,14 +149,50 @@ export function VaultProvider({ children }) {
 
   const setup = async (masterPassword) => {
     const result = await call('auth:setup', { masterPassword });
-    // The main process opens the dedicated dashboard window. This window
-    // closes immediately afterwards, so it does not load vault data here.
-    await call('window:unlocked');
+    // Do not open the dashboard: recovery confirmation is mandatory first.
+    setStatus((prev) => ({
+      ...prev,
+      configured: true,
+      unlocked: true,
+      loading: false,
+      recoveryConfigured: true,
+      recoveryAcknowledged: false,
+      recoverySetupRequired: true,
+    }));
     return result;
   };
 
   const unlock = async (masterPassword) => {
     const result = await call('auth:unlock', { masterPassword });
+    const acknowledged = Boolean(result.recoveryAcknowledged);
+
+    setStatus((prev) => ({
+      ...prev,
+      configured: true,
+      unlocked: true,
+      loading: false,
+      recoveryConfigured: true,
+      recoveryAcknowledged: acknowledged,
+      recoverySetupRequired: !acknowledged,
+    }));
+
+    // Only a confirmed recovery key allows the dashboard to open.
+    if (acknowledged) await call('window:unlocked');
+    return result;
+  };
+
+  const recover = async (recoveryKey, newMasterPassword) => {
+    const result = await call('auth:recover', { recoveryKey, newMasterPassword });
+
+    setStatus((prev) => ({
+      ...prev,
+      configured: true,
+      unlocked: true,
+      loading: false,
+      recoveryConfigured: true,
+      recoveryAcknowledged: true,
+      recoverySetupRequired: false,
+    }));
     await call('window:unlocked');
     return result;
   };
@@ -157,6 +207,27 @@ export function VaultProvider({ children }) {
     const result = await call('auth:change-password', { currentPassword, newMasterPassword });
     showNotice('Master password changed.');
     return result;
+  };
+
+  const regenerateRecoveryKey = async () => {
+    const result = await call('auth:recovery-regenerate');
+    return result;
+  };
+
+  const acknowledgeRecoveryKey = async ({ openDashboard = false } = {}) => {
+    const next = await call('auth:recovery-acknowledge');
+    setStatus((prev) => ({
+      ...prev,
+      recoveryConfigured: true,
+      recoveryAcknowledged: true,
+      recoverySetupRequired: false,
+    }));
+    if (openDashboard) await call('window:unlocked');
+    return next;
+  };
+
+  const exportRecoveryPdf = async (recoveryKey) => {
+    return call('recovery:export-pdf', { recoveryKey });
   };
 
   const saveCredential = async (input, id) => {
@@ -242,8 +313,12 @@ export function VaultProvider({ children }) {
     showNotice,
     setup,
     unlock,
+    recover,
     lock,
     changePassword,
+    regenerateRecoveryKey,
+    acknowledgeRecoveryKey,
+    exportRecoveryPdf,
     saveCredential,
     removeCredential,
     saveNote,

@@ -1,6 +1,6 @@
 {
   "name": "key-chain",
-  "version": "0.2.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Key-Chain - a simple, secure, local Windows password manager",
   "main": "electron/main.js",

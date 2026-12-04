@@ -3,6 +3,14 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { encrypt, decrypt, KEY_LENGTH } = require('../src/security/aes-gcm');
 const { deriveKey } = require('../src/security/argon2');
+const {
+  RECOVERY_KEY_BYTES,
+  generateRecoveryKey,
+  formatRecoveryKey,
+  normalizeRecoveryKey,
+  wrapDataKeyWithRecoveryKey,
+  unwrapDataKeyWithRecoveryKey,
+} = require('../src/security/recovery-key');
 
 const FAST_PARAMS = { memoryCost: 1024, timeCost: 1, parallelism: 1, keyLength: 32 };
 const AAD = 'key-chain:vault-key:v1';
@@ -67,4 +75,37 @@ test('Argon2id derives different keys for different salts and passwords', async 
 
   assert.notDeepEqual(keyA, keyB);
   assert.notDeepEqual(keyA, keyC);
+});
+
+test('recovery keys are 256-bit, grouped, and normalized safely', () => {
+  const first = generateRecoveryKey();
+  const second = generateRecoveryKey();
+
+  assert.equal(first.bytes.length, RECOVERY_KEY_BYTES);
+  assert.match(first.display, /^[0-9A-F]{8}(?:-[0-9A-F]{8}){7}$/);
+  assert.equal(formatRecoveryKey(first.bytes), first.display);
+  assert.notEqual(first.display, second.display);
+  assert.deepEqual(normalizeRecoveryKey(first.display.toLowerCase()), first.bytes);
+  assert.throws(() => normalizeRecoveryKey('not-a-key'));
+});
+
+test('recovery wrapper round-trips the DEK and rejects the wrong key', () => {
+  const recovery = generateRecoveryKey();
+  const dataKey = crypto.randomBytes(KEY_LENGTH);
+  const record = wrapDataKeyWithRecoveryKey(dataKey, recovery.bytes);
+
+  assert.equal(record.keyAlgorithm, 'hkdf-sha256');
+  assert.equal(record.wrappedAlgorithm, 'aes-256-gcm');
+  assert.deepEqual(unwrapDataKeyWithRecoveryKey(record, recovery.bytes), dataKey);
+
+  const wrong = generateRecoveryKey();
+  assert.throws(
+    () => unwrapDataKeyWithRecoveryKey(record, wrong.bytes),
+    (error) => error.code === 'INVALID_RECOVERY_KEY',
+  );
+
+  record.payload.ciphertext = Buffer.from(record.payload.ciphertext, 'base64')
+    .map((byte, index) => (index === 0 ? byte ^ 1 : byte))
+    .toString('base64');
+  assert.throws(() => unwrapDataKeyWithRecoveryKey(record, recovery.bytes));
 });

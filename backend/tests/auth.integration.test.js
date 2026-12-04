@@ -64,7 +64,13 @@ after(async () => {
 test('vault starts unconfigured and locked', async () => {
   const response = await api('/api/auth/status');
   assert.equal(response.status, 200);
-  assert.deepEqual(response.body, { configured: false, unlocked: false });
+  assert.deepEqual(response.body, {
+    configured: false,
+    unlocked: false,
+    recoveryConfigured: false,
+    recoveryAcknowledged: false,
+    recoverySetupRequired: false,
+  });
 });
 
 test('setup rejects a short master password', async () => {
@@ -83,8 +89,15 @@ test('setup stores only wrapped key material and returns a session token', async
   });
 
   assert.equal(response.status, 201);
-  assert.deepEqual(Object.keys(response.body).sort(), ['status', 'token']);
+  assert.deepEqual(Object.keys(response.body).sort(), [
+    'recoveryAcknowledged',
+    'recoveryKey',
+    'status',
+    'token',
+  ]);
   assert.equal(response.body.status, 'unlocked');
+  assert.equal(response.body.recoveryAcknowledged, false);
+  assert.match(response.body.recoveryKey, /^[0-9A-F]{8}(?:-[0-9A-F]{8}){7}$/);
   assert.ok(response.body.token.length > 40);
 
   const row = getDatabase().prepare('SELECT * FROM vault_config WHERE id = ?').get('vault');
@@ -98,6 +111,24 @@ test('setup stores only wrapped key material and returns a session token', async
   const stored = JSON.stringify(row);
   assert.ok(!stored.includes(MASTER), 'master password must not be stored');
   assert.ok(!stored.includes(response.body.token), 'session token must not be stored');
+
+  const recoveryRow = getDatabase()
+    .prepare('SELECT * FROM vault_recovery WHERE id = ?')
+    .get('vault');
+  assert.ok(recoveryRow);
+  assert.equal(recoveryRow.acknowledged, 0);
+  assert.equal(Buffer.from(recoveryRow.wrapped_ciphertext, 'base64').length, 32);
+  assert.ok(!JSON.stringify(recoveryRow).includes(response.body.recoveryKey));
+
+  const acknowledged = await api('/api/auth/recovery/acknowledge', {
+    method: 'POST',
+    token: response.body.token,
+  });
+  assert.equal(acknowledged.status, 200);
+  assert.deepEqual(acknowledged.body, {
+    configured: true,
+    acknowledged: true,
+  });
 });
 
 test('setup cannot be repeated', async () => {
@@ -124,13 +155,31 @@ test('correct unlock returns a fresh session and status reflects the token', asy
     body: { masterPassword: MASTER },
   });
   assert.equal(response.status, 200);
+  assert.deepEqual(Object.keys(response.body).sort(), [
+    'recoveryAcknowledged',
+    'status',
+    'token',
+  ]);
+  assert.equal(response.body.recoveryAcknowledged, true);
   assert.ok(response.body.token.length > 40);
 
   const unlocked = await api('/api/auth/status', { token: response.body.token });
-  assert.deepEqual(unlocked.body, { configured: true, unlocked: true });
+  assert.deepEqual(unlocked.body, {
+    configured: true,
+    unlocked: true,
+    recoveryConfigured: true,
+    recoveryAcknowledged: true,
+    recoverySetupRequired: false,
+  });
 
   const locked = await api('/api/auth/status');
-  assert.deepEqual(locked.body, { configured: true, unlocked: false });
+  assert.deepEqual(locked.body, {
+    configured: true,
+    unlocked: false,
+    recoveryConfigured: true,
+    recoveryAcknowledged: true,
+    recoverySetupRequired: false,
+  });
 });
 
 test('lock requires a token and invalidates it', async () => {

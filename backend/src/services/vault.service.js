@@ -13,6 +13,14 @@ const {
   deleteSession,
   clearSessions,
 } = require('../security/session');
+const {
+  RECOVERY_ID,
+  getRecoveryStatus,
+  issueRecoveryKey,
+  regenerateRecoveryKey: regenerateRecoveryRecord,
+  acknowledgeRecoveryKey: acknowledgeRecoveryRecord,
+  unwrapRecoveryDataKey,
+} = require('./recovery.service');
 
 const CONFIG_ID = 'vault';
 const CONFIG_VERSION = 1;
@@ -61,7 +69,10 @@ async function isConfigured() {
   return Boolean(db.prepare('SELECT 1 FROM vault_config WHERE id = ?').get(CONFIG_ID));
 }
 
-/** Create the vault: random DEK, wrapped by a master-password-derived key. */
+/**
+ * Create the vault: random DEK, wrapped independently by the master password
+ * and by a newly generated recovery key. Both wrappers are written together.
+ */
 async function setupVault(masterPassword) {
   const db = await getDb();
   if (await isConfigured()) {
@@ -71,12 +82,16 @@ async function setupVault(masterPassword) {
   const salt = crypto.randomBytes(SALT_LENGTH);
   const dataKey = crypto.randomBytes(KEY_LENGTH);
   let keyEncryptionKey;
+  let transactionOpen = false;
 
   try {
     keyEncryptionKey = await deriveKey(masterPassword, salt, KDF_PARAMS);
     const wrappedKey = encrypt(dataKey, keyEncryptionKey, WRAPPED_KEY_AAD);
     const columns = encryptedFieldToColumns('wrapped', wrappedKey);
     const timestamp = nowIso();
+
+    db.exec('BEGIN IMMEDIATE');
+    transactionOpen = true;
 
     try {
       db.prepare(`
@@ -110,7 +125,22 @@ async function setupVault(masterPassword) {
       throw error;
     }
 
-    return createSession(dataKey);
+    // The plaintext key is shown to the caller once; only the wrapped DEK is stored.
+    const recoveryKey = issueRecoveryKey(db, dataKey, { acknowledged: false });
+
+    db.exec('COMMIT');
+    transactionOpen = false;
+
+    return { token: createSession(dataKey), recoveryKey };
+  } catch (error) {
+    if (transactionOpen) {
+      try {
+        db.exec('ROLLBACK');
+      } catch {
+        // Preserve the original error if the rollback itself fails.
+      }
+    }
+    throw error;
   } finally {
     if (keyEncryptionKey) keyEncryptionKey.fill(0);
     dataKey.fill(0);
@@ -149,7 +179,20 @@ async function unlockVault(masterPassword) {
     }
 
     try {
-      return createSession(dataKey);
+      const recovery = await getRecoveryStatus();
+      let recoveryKey;
+
+      // Legacy vaults have no recovery record. An unacknowledged key was never
+      // confirmed as saved, so it is safe to replace it during this step.
+      if (!recovery.configured || !recovery.acknowledged) {
+        recoveryKey = issueRecoveryKey(db, dataKey, { acknowledged: false });
+      }
+
+      return {
+        token: createSession(dataKey),
+        recoveryKey,
+        recoveryAcknowledged: recovery.acknowledged,
+      };
     } finally {
       dataKey.fill(0);
     }
@@ -247,14 +290,124 @@ async function changeMasterPassword(currentPassword, newPassword, token) {
   }
 }
 
+/**
+ * Use a recovery key to replace the master-password wrapper without changing
+ * the DEK, so all existing credentials and notes remain readable.
+ */
+async function recoverVault(recoveryKeyValue, newMasterPassword) {
+  const db = await getDb();
+  const config = readConfig(db);
+  if (!config) {
+    throw new AppError(409, 'NOT_CONFIGURED', 'Create a master password first.');
+  }
+
+  const dataKey = await unwrapRecoveryDataKey(recoveryKeyValue);
+  const newSalt = crypto.randomBytes(SALT_LENGTH);
+  let newKeyEncryptionKey;
+  let transactionOpen = false;
+
+  try {
+    newKeyEncryptionKey = await deriveKey(newMasterPassword, newSalt, KDF_PARAMS);
+    const wrappedKey = encrypt(dataKey, newKeyEncryptionKey, WRAPPED_KEY_AAD);
+    const columns = encryptedFieldToColumns('wrapped', wrappedKey);
+
+    db.exec('BEGIN IMMEDIATE');
+    transactionOpen = true;
+
+    const result = db.prepare(`
+      UPDATE vault_config SET
+        kdf_algorithm = ?, kdf_memory_cost = ?, kdf_time_cost = ?,
+        kdf_parallelism = ?, kdf_key_length = ?, kdf_salt = ?,
+        wrapped_algorithm = ?, wrapped_iv = ?, wrapped_ciphertext = ?,
+        wrapped_auth_tag = ?, updated_at = ?
+      WHERE id = ?
+    `).run(
+      ARGON2ID,
+      KDF_PARAMS.memoryCost,
+      KDF_PARAMS.timeCost,
+      KDF_PARAMS.parallelism,
+      KDF_PARAMS.keyLength,
+      newSalt.toString('base64'),
+      WRAPPED_ALGORITHM,
+      columns.wrapped_iv,
+      columns.wrapped_ciphertext,
+      columns.wrapped_auth_tag,
+      nowIso(),
+      CONFIG_ID,
+    );
+
+    if (!result.changes) {
+      throw new AppError(409, 'NOT_CONFIGURED', 'Create a master password first.');
+    }
+
+    // Possession of the recovery key has been proven; mark setup complete.
+    db.prepare('UPDATE vault_recovery SET acknowledged = ?, updated_at = ? WHERE id = ?')
+      .run(1, nowIso(), RECOVERY_ID);
+
+    db.exec('COMMIT');
+    transactionOpen = false;
+
+    // A password reset must invalidate every previously unlocked session.
+    clearSessions();
+    return createSession(dataKey);
+  } catch (error) {
+    if (transactionOpen) {
+      try {
+        db.exec('ROLLBACK');
+      } catch {
+        // Keep the original error.
+      }
+    }
+    throw error;
+  } finally {
+    if (newKeyEncryptionKey) newKeyEncryptionKey.fill(0);
+    dataKey.fill(0);
+  }
+}
+
+/** Generate a replacement recovery key from an authenticated session. */
+async function createOrReplaceRecoveryKey(token) {
+  const sessionKey = getSessionKey(token);
+  if (!sessionKey) {
+    throw new AppError(401, 'VAULT_LOCKED', 'Unlock the vault first.');
+  }
+
+  try {
+    return await regenerateRecoveryRecord(sessionKey);
+  } finally {
+    sessionKey.fill(0);
+  }
+}
+
+async function acknowledgeRecoveryKey(token) {
+  const sessionKey = getSessionKey(token);
+  if (!sessionKey) {
+    throw new AppError(401, 'VAULT_LOCKED', 'Unlock the vault first.');
+  }
+
+  try {
+    return await acknowledgeRecoveryRecord();
+  } finally {
+    sessionKey.fill(0);
+  }
+}
+
 function lockVault(token) {
   deleteSession(token);
 }
 
 async function getAuthStatus(token) {
+  const configured = await isConfigured();
+  const recovery = await getRecoveryStatus();
+  const unlocked = Boolean(token && getSessionKey(token));
+
   return {
-    configured: await isConfigured(),
-    unlocked: Boolean(token && getSessionKey(token)),
+    configured,
+    unlocked,
+    recoveryConfigured: recovery.configured,
+    recoveryAcknowledged: recovery.acknowledged,
+    // A confirmed recovery key is mandatory before the vault is usable.
+    recoverySetupRequired: configured && unlocked && !recovery.acknowledged,
   };
 }
 
@@ -262,6 +415,9 @@ module.exports = {
   setupVault,
   unlockVault,
   changeMasterPassword,
+  recoverVault,
+  createOrReplaceRecoveryKey,
+  acknowledgeRecoveryKey,
   lockVault,
   getAuthStatus,
   isConfigured,
