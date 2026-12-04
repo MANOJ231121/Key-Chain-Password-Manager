@@ -116,6 +116,12 @@ export default function LoginPage() {
     content = (
       <>
         <form onSubmit={handleSubmit} className="mt-5 space-y-3">
+          {status.recoverySetupRequired && (
+            <p className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-2 text-[11px] leading-relaxed text-[var(--accent)]">
+              Complete the mandatory recovery setup before opening your vault.
+            </p>
+          )}
+
           <div>
             <div className="relative">
               <input
@@ -139,32 +145,6 @@ export default function LoginPage() {
               </button>
             </div>
             {isSetup && <PasswordStrength password={masterPassword} minLength={12} />}
-          {status.recoverySetupRequired && (
-            <p className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-2 text-[11px] leading-relaxed text-[var(--accent)]">
-              Complete the mandatory recovery setup before opening your vault.
-            </p>
-          )}
-
-          <div className="relative">
-            <input
-              id="master"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete={isSetup ? 'new-password' : 'current-password'}
-              aria-label={isSetup ? 'Create master password' : 'Master password'}
-              value={masterPassword}
-              onChange={(event) => setMasterPassword(event.target.value)}
-              placeholder={isSetup ? 'Create master password' : 'Master password'}
-              className="kc-input has-trailing-button"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              title={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 rounded-lg text-[var(--muted)] transition hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
-            >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
           </div>
 
           {isSetup && (

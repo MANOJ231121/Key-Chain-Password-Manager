@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Check, Database, Download, Lock, LogOut, Moon, RefreshCw, Sun, X } from 'lucide-react';
-import PasswordStrength from './PasswordStrength';
 import { AlertTriangle, Check, Database, Download, KeyRound, Lock, LogOut, Moon, RefreshCw, Sun, X } from 'lucide-react';
+import PasswordStrength from './PasswordStrength';
 import RecoveryKeySetup from './RecoveryKeySetup';
 import { useVault } from '../context/VaultContext';
 
