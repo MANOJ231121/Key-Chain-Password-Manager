@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Check, Database, Download, KeyRound, Lock, LogOut, Moon, RefreshCw, Sun, X } from 'lucide-react';
+import PasswordStrength from './PasswordStrength';
 import RecoveryKeySetup from './RecoveryKeySetup';
 import { useVault } from '../context/VaultContext';
 
@@ -294,14 +295,17 @@ export default function SettingsPanel({ onClose }) {
                 onChange={(event) => setCurrentPassword(event.target.value)}
                 autoComplete="current-password"
               />
-              <input
-                type="password"
-                className="kc-input"
-                placeholder="New master password"
-                value={newPassword}
-                onChange={(event) => setNewPassword(event.target.value)}
-                autoComplete="new-password"
-              />
+              <div>
+                <input
+                  type="password"
+                  className="kc-input"
+                  placeholder="New master password"
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  autoComplete="new-password"
+                />
+                <PasswordStrength password={newPassword} minLength={12} />
+              </div>
               <input
                 type="password"
                 className="kc-input"
