@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, FileText, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { useVault } from '../context/VaultContext';
 
@@ -12,13 +12,21 @@ function formatDate(value) {
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export default function NotesPanel({ notes, search }) {
+export default function NotesPanel({ notes, search, focusTrigger = 0 }) {
   const { saveNote, removeNote, copyText, showNotice } = useVault();
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
   const [confirmingId, setConfirmingId] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
   const [busy, setBusy] = useState(false);
+  const titleRef = useRef(null);
+
+  useEffect(() => {
+    if (!focusTrigger) return;
+    setForm(EMPTY);
+    setEditingId(null);
+    titleRef.current?.focus();
+  }, [focusTrigger]);
 
   function update(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -105,6 +113,7 @@ export default function NotesPanel({ notes, search }) {
             <label className="block">
               <span className="kc-label mb-1.5 block">Title</span>
               <input
+                ref={titleRef}
                 className="kc-input"
                 value={form.title}
                 onChange={(event) => update('title', event.target.value)}

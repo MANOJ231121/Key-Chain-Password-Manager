@@ -141,7 +141,7 @@ export default function SettingsPanel({ onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex justify-end bg-black/45 backdrop-blur-[2px]"
+      className="fixed inset-x-0 bottom-0 top-[38px] z-40 flex justify-end bg-black/45 backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
