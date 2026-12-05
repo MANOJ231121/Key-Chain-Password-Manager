@@ -292,3 +292,14 @@ select {
 .kc-danger-btn:hover {
   filter: brightness(0.95);
 }
+
+.kc-drag {
+  -webkit-app-region: drag;
+  app-region: drag;
+  user-select: none;
+}
+
+.kc-no-drag {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}

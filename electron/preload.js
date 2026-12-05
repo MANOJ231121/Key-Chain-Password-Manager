@@ -30,6 +30,10 @@ const ALLOWED_CHANNELS = new Set([
   'update:install',
   'clipboard:write',
   'window:unlocked',
+  'window:state',
+  'window:minimize',
+  'window:toggle-maximize',
+  'window:close',
 ]);
 
 contextBridge.exposeInMainWorld(
@@ -57,6 +61,13 @@ contextBridge.exposeInMainWorld(
       const listener = (_event, state) => callback(state);
       ipcRenderer.on('update:state', listener);
       return () => ipcRenderer.removeListener('update:state', listener);
+    },
+
+    onWindowState(callback) {
+      if (typeof callback !== 'function') return () => {};
+      const listener = (_event, state) => callback(state);
+      ipcRenderer.on('window:state', listener);
+      return () => ipcRenderer.removeListener('window:state', listener);
     },
   }),
 );
