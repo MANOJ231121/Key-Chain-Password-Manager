@@ -10,6 +10,16 @@ A simple, secure, local Windows password manager. Philosophy: **Store once. Find
 
 **Status:** The React UI, Electron shell, secure IPC, SQLite-backed backend, and Windows desktop build are implemented and smoke-tested from a clean install. Setup details are in [installation.md](installation.md); test results are under [Verification performed](#verification-performed-2026-11-29). For Contribution please refer [CONTRIBUTION.md](CONTRIBUTION.md);
 
+## Intro video
+
+<p align="center">
+  <a href="docs/public/key-chain-intro.mp4" title="Watch the Key-Chain intro video">
+    <img src="docs/public/screenshots/key-chain-passwords.png" alt="Key-Chain dashboard — watch the intro video" width="720" />
+  </a>
+  <br />
+  <sub>▶ <a href="docs/public/key-chain-intro.mp4">Watch the 45-second intro video</a></sub>
+</p>
+
 ## Tech stack
 
 <p align="center">
@@ -29,6 +39,19 @@ A simple, secure, local Windows password manager. Philosophy: **Store once. Find
 </p>
 
 Everything runs locally/offline against a SQLite vault; there is no cloud service or database server.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/public/screenshots/key-chain-passwords.png" alt="Passwords dashboard with the credential form and saved passwords" width="49%" />
+  <img src="docs/public/screenshots/key-chain-notes.png" alt="Encrypted secure notes" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/public/screenshots/password-generator.png" alt="Password generator" width="32%" />
+  <img src="docs/public/screenshots/settings-security1.png" alt="Settings and auto-lock controls" width="32%" />
+  <img src="docs/public/screenshots/key-chain-unlock.png" alt="Compact unlock window" width="32%" />
+</p>
 
 ## Architecture
 
@@ -247,3 +270,11 @@ Verified previously through the Chrome DevTools Protocol against a Windows insta
 - The 30-second failed-unlock cooldown expiry was not waited out (the cooldown trigger is covered by tests).
 - End-to-end installation from a published GitHub Release was not exercised yet; it requires uploading the v0.2.0 installer, `latest.yml`, and blockmap as a new release. A packaged-build check did reach GitHub and correctly reported that the existing v0.1.0 release has no `latest.yml`.
 - Code-signing/SmartScreen behavior for an unsigned local build is documented in [installation.md](installation.md).
+
+## License
+
+Key-Chain is released under the **Apache License 2.0**. See [LICENSE](LICENSE) for the full license text.
+
+Copyright 2026 Manoj Chandra Joshi.
+
+You may use, modify, and distribute this software under the terms of the Apache License 2.0, including its patent grant and attribution requirements. The software is provided “as is”, without warranty of any kind.
