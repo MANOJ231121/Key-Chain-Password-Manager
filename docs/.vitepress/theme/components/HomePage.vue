@@ -102,6 +102,8 @@ const features = [
             loop
             playsinline
             controls
+            controlslist="nodownload"
+            disablepictureinpicture
             aria-label="Key-Chain intro video"
           >
             Your browser does not support the video tag.
@@ -166,8 +168,8 @@ const features = [
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-  gap: 3rem;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 2.5rem;
   align-items: center;
   padding: 2rem 0 4rem;
 }
@@ -364,16 +366,25 @@ const features = [
 
 .hero__video {
   width: 100%;
-  max-width: 560px;
-  padding: 0.6rem;
+  max-width: 820px;
+  padding: 0.5rem;
   border: 1px solid var(--vp-c-divider);
   border-radius: 18px;
-  background: linear-gradient(145deg, var(--vp-c-bg-soft), var(--vp-c-bg-alt));
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 28%),
+    linear-gradient(145deg, var(--vp-c-bg-soft), var(--vp-c-bg-alt));
+  box-shadow:
+    0 30px 70px rgba(15, 23, 42, 0.16),
+    0 2px 6px rgba(15, 23, 42, 0.06);
 }
 
 .dark .hero__video {
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 28%),
+    linear-gradient(145deg, var(--vp-c-bg-soft), var(--vp-c-bg-alt));
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .hero__video video {
@@ -508,6 +519,10 @@ const features = [
     min-height: 0;
   }
 
+  .hero__video {
+    max-width: 100%;
+  }
+
   .feature-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -530,6 +545,12 @@ const features = [
 
   .hero__video {
     max-width: 100%;
+    padding: 0.35rem;
+    border-radius: 14px;
+  }
+
+  .hero__video video {
+    border-radius: 10px;
   }
 }
 </style>
