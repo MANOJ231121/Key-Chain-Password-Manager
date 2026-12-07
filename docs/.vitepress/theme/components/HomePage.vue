@@ -93,13 +93,19 @@ const features = [
       </div>
 
       <div class="hero__visual">
-        <div class="logo-orbit">
-          <div class="logo-glow"></div>
-          <img src="/logo.png" alt="Key-Chain logo" />
-        </div>
-        <div class="preview-card">
-          <img src="/screenshots/latest_release.png" alt="Latest Key-Chain release" />
-          <span>Latest release on GitHub</span>
+        <div class="hero__video">
+          <video
+            src="/key-chain-intro.mp4"
+            poster="/screenshots/password-dashboard.png"
+            autoplay
+            muted
+            loop
+            playsinline
+            controls
+            aria-label="Key-Chain intro video"
+          >
+            Your browser does not support the video tag.
+          </video>
         </div>
       </div>
     </section>
@@ -356,63 +362,27 @@ const features = [
   place-items: center;
 }
 
-.logo-orbit {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 340px;
-  height: 340px;
-}
-
-.logo-glow {
-  position: absolute;
-  inset: 20px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, transparent 68%);
-  filter: blur(12px);
-}
-
-.logo-orbit img {
-  position: relative;
-  width: 310px;
-  max-width: none;
-  border-radius: 36px;
-  filter: drop-shadow(0 28px 44px rgba(15, 23, 42, 0.2));
-}
-
-.preview-card {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  bottom: -10px;
-  width: min(300px, 70%);
-  overflow: hidden;
+.hero__video {
+  width: 100%;
+  max-width: 560px;
   padding: 0.6rem;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 14px;
-  background: var(--vp-c-bg-soft);
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
-  opacity: 0.92;
-  transform: rotate(-2deg) scale(0.98);
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--vp-c-bg-soft), var(--vp-c-bg-alt));
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
 }
 
-.dark .preview-card {
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+.dark .hero__video {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 
-.preview-card img {
+.hero__video video {
   display: block;
   width: 100%;
-  border-radius: 8px;
-}
-
-.preview-card span {
-  display: block;
-  padding: 0.55rem 0.2rem 0.1rem;
-  color: var(--vp-c-text-3);
-  font-size: 0.7rem;
-  text-align: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #000;
+  object-fit: cover;
 }
 
 .feature-section {
@@ -535,7 +505,7 @@ const features = [
   }
 
   .hero__visual {
-    min-height: 360px;
+    min-height: 0;
   }
 
   .feature-grid {
@@ -558,20 +528,8 @@ const features = [
     grid-template-columns: 1fr;
   }
 
-  .logo-orbit {
-    width: 260px;
-    height: 260px;
-  }
-
-  .logo-orbit img {
-    width: 240px;
-  }
-
-  .preview-card {
-    position: static;
-    width: 100%;
-    margin-top: 1rem;
-    transform: none;
+  .hero__video {
+    max-width: 100%;
   }
 }
 </style>
