@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Eye, EyeOff, KeyRound, Save, Sparkles, X } from 'lucide-react';
 import BrandIcon from './BrandIcon';
 import PasswordGenerator from './PasswordGenerator';
@@ -19,18 +19,27 @@ function Field({ label, optional, children }) {
   );
 }
 
-export default function CredentialForm({ editing, onDone }) {
+export default function CredentialForm({ editing, onDone, focusTrigger = 0 }) {
   const { saveCredential, copyText, showNotice } = useVault();
   const [form, setForm] = useState(EMPTY);
   const [showPassword, setShowPassword] = useState(false);
   const [generatorOpen, setGeneratorOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const websiteRef = useRef(null);
 
   useEffect(() => {
     setForm(editing ? { ...EMPTY, ...editing } : EMPTY);
     setShowPassword(false);
     setGeneratorOpen(false);
   }, [editing]);
+
+  useEffect(() => {
+    if (!focusTrigger) return;
+    setForm(EMPTY);
+    setShowPassword(false);
+    setGeneratorOpen(false);
+    websiteRef.current?.focus();
+  }, [focusTrigger]);
 
   function update(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -67,6 +76,7 @@ export default function CredentialForm({ editing, onDone }) {
               <BrandIcon website={form.website} size={30} />
             </span>
             <input
+              ref={websiteRef}
               className="kc-input has-leading-icon"
               value={form.website}
               onChange={(event) => update('website', event.target.value)}

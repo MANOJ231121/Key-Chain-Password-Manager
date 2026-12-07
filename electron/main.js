@@ -1,4 +1,4 @@
-const { app, BrowserWindow, clipboard, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const { spawn } = require('node:child_process');
 const http = require('node:http');
@@ -183,11 +183,67 @@ function fail(error) {
   };
 }
 
+function isAuthorizedIpcSender(event) {
+  const sender = event?.sender;
+  const frame = event?.senderFrame;
+  if (!sender || !frame || frame !== sender.mainFrame) return false;
+
+  const senderWindow = BrowserWindow.fromWebContents(sender);
+  if (!senderWindow || senderWindow.isDestroyed()) return false;
+  if (senderWindow !== loginWindow && senderWindow !== mainWindow) return false;
+
+  const devUrl = process.env.KEYCHAIN_DEV_URL;
+  try {
+    const frameUrl = new URL(frame.url);
+    if (devUrl) {
+      return frameUrl.origin === new URL(devUrl).origin;
+    }
+    const expectedPath = path.resolve(__dirname, '..', 'frontend', 'dist', 'index.html');
+    return (
+      frameUrl.protocol === 'file:' &&
+      path.resolve(decodeURIComponent(frameUrl.pathname.replace(/^\/([A-Za-z]:)/, '$1'))) === expectedPath
+    );
+  } catch {
+    return false;
+  }
+}
+
+function getWindowState(win) {
+  if (!win || win.isDestroyed()) {
+    return { minimizable: false, maximizable: false, maximized: false };
+  }
+  return {
+    minimizable: win.isMinimizable(),
+    maximizable: win.isMaximizable(),
+    maximized: win.isMaximized(),
+  };
+}
+
+function sendWindowState(win) {
+  if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return;
+  win.webContents.send('window:state', getWindowState(win));
+}
+
+function attachWindowStateEvents(win) {
+  const sync = () => sendWindowState(win);
+  win.on('maximize', sync);
+  win.on('unmaximize', sync);
+  win.on('enter-full-screen', sync);
+  win.on('leave-full-screen', sync);
+}
+
 function handle(channel, handler) {
-  ipcMain.handle(channel, async (_event, payload) => {
+  ipcMain.handle(channel, async (event, payload) => {
+    if (!isAuthorizedIpcSender(event)) {
+      return {
+        ok: false,
+        error: { code: 'UNAUTHORIZED_SENDER', message: 'Unauthorized IPC sender.' },
+      };
+    }
     lastActivityAt = Date.now();
     try {
-      return ok(await handler(payload || {}));
+      const senderWindow = BrowserWindow.fromWebContents(event.sender);
+      return ok(await handler(payload || {}, senderWindow));
     } catch (error) {
       return fail(error);
     }
@@ -577,6 +633,34 @@ function setupIpc() {
     return true;
   });
 
+  handle('window:state', (_payload, win) => getWindowState(win));
+
+  handle('window:minimize', (_payload, win) => {
+    if (win && !win.isDestroyed() && win.isMinimizable()) {
+      win.minimize();
+    }
+    return true;
+  });
+
+  handle('window:toggle-maximize', (_payload, win) => {
+    if (!win || win.isDestroyed() || !win.isMaximizable()) {
+      return getWindowState(win);
+    }
+    if (win.isMaximized()) {
+      win.unmaximize();
+    } else {
+      win.maximize();
+    }
+    return getWindowState(win);
+  });
+
+  handle('window:close', (_payload, win) => {
+    if (win && !win.isDestroyed()) {
+      win.close();
+    }
+    return true;
+  });
+
   handle('clipboard:write', (payload) => {
     clipboard.writeText(String(payload.text || ''));
     return true;
@@ -620,6 +704,8 @@ function windowOptions(width, height, extra = {}) {
     height,
     title: 'Key-Chain',
     icon: path.join(__dirname, '..', 'build', 'icon.ico'),
+    frame: false,
+    autoHideMenuBar: true,
     show: false,
     ...extra,
     webPreferences: {
@@ -647,8 +733,12 @@ function showLoginWindow() {
       center: true,
     }),
   );
+  attachWindowStateEvents(loginWindow);
   loadView(loginWindow, 'login');
-  loginWindow.once('ready-to-show', () => loginWindow?.show());
+  loginWindow.once('ready-to-show', () => {
+    loginWindow?.show();
+    sendWindowState(loginWindow);
+  });
   loginWindow.on('closed', () => {
     loginWindow = null;
   });
@@ -668,13 +758,18 @@ function showDashboard() {
         minHeight: 640,
       }),
     );
+    attachWindowStateEvents(mainWindow);
     loadView(mainWindow, 'dashboard');
-    mainWindow.once('ready-to-show', () => mainWindow?.show());
+    mainWindow.once('ready-to-show', () => {
+      mainWindow?.show();
+      sendWindowState(mainWindow);
+    });
     mainWindow.on('closed', () => {
       mainWindow = null;
     });
   } else {
     mainWindow.show();
+    sendWindowState(mainWindow);
   }
 
   if (loginWindow && !loginWindow.isDestroyed()) {
@@ -698,6 +793,7 @@ function initialize() {
   });
 
   app.whenReady().then(async () => {
+    Menu.setApplicationMenu(null);
     startBackend();
     const ready = await waitForBackend();
 
