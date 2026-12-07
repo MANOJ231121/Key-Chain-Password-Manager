@@ -17,7 +17,7 @@ A simple, secure, local Windows password manager. Philosophy: **Store once. Find
     <img src="docs/public/screenshots/key-chain-passwords.png" alt="Key-Chain dashboard — watch the intro video" width="720" />
   </a>
   <br />
-  <sub>▶ <a href="docs/public/key-chain-intro.mp4">Watch the 45-second intro video</a></sub>
+  <sub>▶ <a href="docs/public/key-chain-intro.mp4">Watch the Key-Chain intro video</a></sub>
 </p>
 
 ## Tech stack
